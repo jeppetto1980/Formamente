@@ -1,5 +1,5 @@
 // Forma — service worker: funziona offline, si aggiorna da solo quando sei online.
-const CACHE = 'forma-v1.1.0';
+const CACHE = 'forma-v1.1.1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

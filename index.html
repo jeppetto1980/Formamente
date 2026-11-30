@@ -181,7 +181,20 @@ textarea.in{min-height:96px;padding:14px 16px;resize:vertical;font-weight:500;fo
 .modal-red .btn.sec{background:rgba(255,255,255,.16);color:#fff}
 .toast{position:fixed;left:50%;top:calc(var(--sat) + 14px);transform:translate(-50%,-30px);opacity:0;background:var(--navy);color:#fff;padding:13px 20px;border-radius:16px;font-weight:700;font-size:15px;z-index:70;transition:all .45s var(--spring);max-width:88vw;text-align:center;box-shadow:0 14px 30px -10px rgba(9,25,46,.6);pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
-canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+.fxcard{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--sab));z-index:75;background:#fff;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 40px -14px rgba(17,50,89,.45);overflow:hidden;transform:translateY(48px);opacity:0;transition:transform .6s var(--ease),opacity .4s;pointer-events:none}
+.fxcard.on{transform:none;opacity:1}
+.fxcard .fic{flex:none;width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#ffe48a,var(--yellow));display:grid;place-items:center;font-size:24px}
+.fxcard b{display:block;font-size:16px;font-weight:800}
+.fxcard .sh{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+.fxcard.on .sh{animation:shine .9s ease-in-out .45s both}
+@keyframes shine{0%{left:-60%}100%{left:130%}}
+.medal-wrap{position:relative;width:120px;height:120px;margin:4px auto 10px;display:grid;place-items:center}
+.medal{width:100px;height:100px;border-radius:50%;background:linear-gradient(145deg,#ffe48a,var(--yellow));display:grid;place-items:center;font-size:48px;box-shadow:0 14px 30px -10px rgba(244,200,65,.9);animation:mIn .85s var(--spring) both;position:relative;z-index:1}
+.mring{position:absolute;inset:10px;border-radius:50%;border:3px solid var(--yellow);opacity:0;animation:ringOut 1.1s ease-out .35s both}
+.mring.d2{animation-delay:.6s}
+@keyframes mIn{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:none}}
+@keyframes ringOut{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+canvas#confetti{display:none}
 
 /* ---------- oggi ---------- */
 .alert{display:flex;gap:12px;align-items:flex-start;border-radius:18px;padding:14px;margin-bottom:12px;font-size:14px;font-weight:600}
@@ -292,7 +305,7 @@ summary::-webkit-details-marker{display:none}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -668,7 +681,7 @@ function earned(){
  return out}
 async function checkBadges(){const got=earned();const fresh=[];got.forEach(id=>{if(!S.badges[id]){S.badges[id]=today();fresh.push(id)}});save();
  for(const id of fresh){if(id==='start')continue;await celebrate(BADGES.find(b=>b.id===id))}}
-function celebrate(b){return new Promise(res=>{confetti();openSheet(`<div class="center" style="padding:6px 0 4px"><div style="font-size:74px;animation:pop .8s var(--spring) both">${b.e}</div><p class="pill yellow" style="margin:10px 0">Nuovo traguardo</p><h2>${esc(b.n)}</h2><p class="muted">${esc(b.d)}</p></div><div class="btns"><button class="btn yellow" data-a="closeSheet">Grande!</button></div>`,null,res)})}
+function celebrate(b){return new Promise(res=>{navigator.vibrate&&navigator.vibrate([40,60,40]);openSheet(`<div class="center" style="padding:6px 0 4px"><div class="medal-wrap"><span class="mring"></span><span class="mring d2"></span><div class="medal">${b.e}</div></div><p class="pill yellow" style="margin:10px 0">Nuovo traguardo</p><h2>${esc(b.n)}</h2><p class="muted">${esc(b.d)}</p></div><div class="btns"><button class="btn yellow" data-a="closeSheet">Grande!</button></div>`,null,res)})}
 
 /* ---------- avvisi ---------- */
 function alerts(){
@@ -696,7 +709,8 @@ async function closeRed(){const m=$('.modal-red');if(!m)return;m.classList.remov
 function showHypo(inWorkout){redModal(`<div class="big">🩸</div><h2>Glicemia sotto 70</h2><p style="font-weight:700">Regola del 15${inWorkout?' — fermati subito':''}:</p><ol><li>Prendi 15 g di zuccheri rapidi.</li><li>Rimisura dopo 15 minuti.</li><li>Se è ancora sotto 70, ripeti.</li></ol><p style="font-weight:800;font-size:17px">Avvisa il medico.</p><div class="btns"><button class="btn" data-a="hypoTimer">Avvia timer 15 minuti</button><button class="btn sec" data-a="closeRed">Ho capito</button></div>`)}
 function showStop(){redModal(`<div class="big">❤️</div><h2>STOP e medico</h2><p style="font-size:17px;font-weight:600;line-height:1.5">Palpitazioni, battito irregolare, capogiro o dolore al petto: interrompi subito l'attività e contatta il medico.</p><p style="margin-top:10px;font-weight:800">Se il dolore al petto è forte o non passa, chiama il 112.</p><div class="btns"><a class="btn" href="tel:112" style="text-decoration:none">Chiama il 112</a><button class="btn sec" data-a="closeRed">Ho capito</button></div>`)}
 function checkGlic(v,inWorkout){const n=num(v);if(n!=null&&n<70){showHypo(inWorkout);return true}return false}
-function confetti(){const c=$('#confetti'),x=c.getContext('2d');const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;const cols=['#f2614a','#58a9d9','#f4c841','#113259','#22a06b'];const ps=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*26*devicePixelRatio,vy:(-Math.random()*22-8)*devicePixelRatio,r:(Math.random()*6+4)*devicePixelRatio,c:cols[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));let t=0;(function f(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.7*devicePixelRatio;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/150);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<150)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}
+let fxT;
+async function fxCard(title,sub,ic){$$('.fxcard').forEach(x=>x.remove());const c=document.createElement('div');c.className='fxcard';c.innerHTML=`<div class="fic">${ic}</div><div class="grow"><b>${esc(title)}</b>${sub?`<span class="small muted">${esc(sub)}</span>`:''}</div><span class="sh"></span>`;document.body.appendChild(c);navigator.vibrate&&navigator.vibrate(25);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));clearTimeout(fxT);fxT=setTimeout(async()=>{c.classList.remove('on');await sleep(600);c.remove()},2600)}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.22].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,a.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,a.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d+.18);o.start(a.currentTime+d);o.stop(a.currentTime+d+.2)})}catch(e){}}
 
 /* ---------- componenti campi ---------- */
@@ -846,7 +860,7 @@ function finishWizard(){
  delete D.esameDraft;
  if(D.glic&&num(D.glic.ultima)!=null&&first)upsertDay('diario',today(),{glic:num(D.glic.ultima)});
  S.profile=D;save();W=null;
- if(first){try{S.menu=generateMenu();S.fonte='menu';save()}catch(e){}TAB='oggi';renderMain();confetti();checkBadges();setTimeout(()=>toast('Benvenuto, '+D.nome+'! Il tuo menù è pronto'),400)}
+ if(first){try{S.menu=generateMenu();S.fonte='menu';save()}catch(e){}TAB='oggi';renderMain();fxCard('Benvenuto, '+D.nome,'Profilo creato e menù calcolato','🚀');setTimeout(checkBadges,2900)}
  else{TAB='profilo';renderMain();toast(S.menu?'Salvato ✓ Rigenera il menù per applicare le modifiche':'Salvato ✓')}
  navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}
 
@@ -1118,12 +1132,12 @@ const ACT={
  goWeek:()=>{DTAB='sett';switchTab('diario')},
  dtab:t=>{DTAB=t.dataset.t;const b=$('#dbody');stagger(b);b.classList.add('leaving');setTimeout(()=>{render();const nb=$('#dbody');stagger(nb);nb.classList.add('stagger')},170)},
  meal:t=>{const d=today(),k=t.dataset.k;S.pasti[d]=S.pasti[d]||{};S.pasti[d][k]=!S.pasti[d][k];t.classList.toggle('on');t.closest('.meal').classList.toggle('done-meal');navigator.vibrate&&navigator.vibrate(15);
-  const ks=$$('[data-a="meal"]').map(b=>b.dataset.k);if(ks.length&&ks.every(x=>S.pasti[d][x])){upsertDay('diario',d,{aderenza:'si'});toast('Menù di oggi completato 🥗');checkBadges()}save()},
+  const ks=$$('[data-a="meal"]').map(b=>b.dataset.k);if(ks.length&&ks.every(x=>S.pasti[d][x])){upsertDay('diario',d,{aderenza:'si'});fxCard('Menù di oggi completato','Un giorno in più nella direzione giusta','🥗');setTimeout(checkBadges,2900)}save()},
  water:t=>{const d=today();const e=S.log.find(x=>x.t==='diario'&&x.data===d);const l=Math.max(0,(num(e&&e.v.acqua)||0)+num(t.dataset.d));upsertDay('diario',d,{acqua:l});save();render();checkBadges()},
  badgeInfo:t=>{const b=BADGES.find(x=>x.id===t.dataset.id);openSheet(`<div class="center"><div style="font-size:64px;${S.badges[b.id]?'':'filter:grayscale(1);opacity:.5'}">${b.e}</div><h2>${b.n}</h2><p class="muted">${b.d}</p><p class="pill ${S.badges[b.id]?'ok':''}" style="margin-top:10px">${S.badges[b.id]?'Ottenuto il '+dateShort(S.badges[b.id]):'Da conquistare'}</p></div><div class="btns"><button class="btn sec" data-a="closeSheet">Chiudi</button></div>`)},
  goWorkout:()=>{if(!S.wip)startSession();keepAwake(true);if(TAB!=='all')switchTab('all');else render(true)},
  soft:()=>{mkTimer('soft',900);openSheet(`<h2>🌿 Giornata soft</h2><p class="muted">Se oggi non hai voglia: 15 minuti di ciclette (o una camminata) e ci sei.</p>${ringHTML(TIMERS.soft,'min')}<div class="btns two"><button class="btn navy" data-a="timer" data-id="soft">Avvia</button><button class="btn" data-a="softDone">Fatto</button></div>`,null,()=>clearInterval(TIMERS.soft.iv))},
- softDone:async()=>{addLog('seduta',today(),{tipo:'soft',cardio:'ciclette',min:15});save();await closeSheet();toast('Fatto! Anche questo conta 🌿');render();checkBadges()},
+ softDone:async()=>{addLog('seduta',today(),{tipo:'soft',cardio:'ciclette',min:15});save();await closeSheet();render();fxCard('Giornata soft fatta','Anche questo conta','🌿');setTimeout(checkBadges,2900)},
  timer:t=>{const id=t.dataset.id,T=TIMERS[id];T.run=!T.run;t.textContent=T.run?'Pausa':'Avvia';t.classList.toggle('navy',!T.run);t.classList.toggle('sec',T.run);tickTimer(id)},
  prevScheda:t=>{$$('button',t.parentElement).forEach(b=>b.classList.toggle('on',b===t));$('#prevList').innerHTML=previewList(t.dataset.v);stagger($('#prevList'));$('#prevList').classList.add('stagger');$('.card-head h2',t.closest('.card')).textContent='Scheda '+t.dataset.v},
  phase:async t=>{const w=S.wip;const to=t.dataset.to;
@@ -1144,7 +1158,7 @@ const ACT={
  quitDrop:async()=>{await closeSheet();S.wip=null;save();keepAwake(false);render(true)},
  saveSession:async()=>{const w=S.wip;const es={};Object.entries(w.es).forEach(([id,x])=>{if(!x.skip)es[id]={sets:x.sets.filter(s=>s.done||s.rip).map(s=>({kg:num(s.kg),rip:num(s.rip)})),facile:x.facile,dolore:x.dolore}});
   const v={scheda:w.scheda,tipo:segVal('tipo')||'completa',cardio:w.cardio,glic:num(w.glic),mangiato:w.mangiato,fame:segVal('fame'),energia:segVal('energia'),dolore:segVal('dol')||'no',doloreDove:inVal('dolDove'),note:inVal('sNote'),durata:Math.round((Date.now()-w.start)/60000),es};
-  addLog('seduta',today(),v);S.wip=null;save();keepAwake(false);const c=$('.content');stagger(c);c.classList.add('leaving');await sleep(300);confetti();render(true);toast('Seduta salvata 💪');checkBadges()},
+  addLog('seduta',today(),v);S.wip=null;save();keepAwake(false);const c=$('.content');stagger(c);c.classList.add('leaving');await sleep(300);render(true);fxCard('Seduta salvata','Ottimo lavoro, recupero e acqua','💪');setTimeout(checkBadges,2900)},
  dAcqua:t=>{const el=$('#dAcquaV');const n=Math.max(0,(num(el.textContent)||0)+num(t.dataset.d));el.textContent=fmt(n,2)+' L';el.dataset.v=n},
  saveDiary:async()=>{const d=DDATE||today();const f=$('#dform');const v={glic:num(inVal('glic')),glic2:num(inVal('glic2')),aderenza:segVal('aderenza'),mov:segVal('mov'),movCosa:chipVals('movCosa'),movMin:num(inVal('movMin')),acqua:num($('#dAcquaV').textContent),fame:segVal('fame'),energia:segVal('energia'),sintomi:chipVals('sintomi'),note:inVal('dnote'),_saved:true};
   Object.keys(v).forEach(k=>{if(v[k]===null||v[k]==='')delete v[k]});
@@ -1163,7 +1177,7 @@ const ACT={
  vday:t=>{VDAY=+t.dataset.i===wd(today())?null:+t.dataset.i;render()},
  alts:t=>altsSheet(t),
  pickAlt:async t=>{S.scelte=S.scelte||{};S.scelte[t.dataset.d+':'+t.dataset.k]=+t.dataset.i;save();await closeSheet();render();toast('Alternativa scelta ✓')},
- doGen:async()=>{const ex=inVal('gex');try{S.menu=generateMenu(ex);S.fonte='menu';S.scelte={};save();VDAY=null;if(SHEET)await closeSheet();if(TAB!=='oggi')await switchTab('oggi');else render();confetti();toast('Menù della settimana pronto 🥗')}catch(e){toast('Errore: '+e.message)}},
+ doGen:async()=>{const ex=inVal('gex');try{S.menu=generateMenu(ex);S.fonte='menu';S.scelte={};save();VDAY=null;if(SHEET)await closeSheet();if(TAB!=='oggi')await switchTab('oggi');else render();fxCard('Menù della settimana pronto','Con 2 alternative per ogni pasto','🥗')}catch(e){toast('Errore: '+e.message)}},
  usePlan:async()=>{S.fonte='piano';save();await closeSheet();render();toast('Uso il piano importato')},
  useMenu:()=>{S.fonte='menu';save();render();toast('Uso il menù calcolato')},
  howCalc:()=>howSheet(),
