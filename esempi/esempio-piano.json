@@ -1,0 +1,149 @@
+{
+ "tipo": "piano",
+ "versione": 1,
+ "titolo": "Esempio di piano (2 giorni)",
+ "valido_da": "2026-11-23",
+ "porzioni": [
+  {
+   "id": "io",
+   "nome": "La mia porzione",
+   "ordine": true
+  }
+ ],
+ "regole": {
+  "io": [
+   "Esempio: pesa gli alimenti da crudi"
+  ]
+ },
+ "colazione": {
+  "io": "Yogurt bianco 150 g, cereali integrali 30 g, 1 frutto"
+ },
+ "giorni": {
+  "lun": {
+   "pranzo": {
+    "piatto": "Pasta al tonno e pomodorini, insalata",
+    "porzioni": {
+     "io": {
+      "items": [
+       {
+        "cibo": "pasta",
+        "q": 70,
+        "u": "g"
+       },
+       {
+        "cibo": "tonno",
+        "q": 70,
+        "u": "g"
+       },
+       {
+        "cibo": "pomodorini",
+        "q": 150,
+        "u": "g"
+       },
+       {
+        "cibo": "insalata",
+        "q": 100,
+        "u": "g"
+       },
+       {
+        "cibo": "olio",
+        "q": 10,
+        "u": "g"
+       }
+      ]
+     }
+    }
+   },
+   "cena": {
+    "piatto": "Pollo al forno con limone e rosmarino, zucchine e carote al forno, pane",
+    "nota": "Cuoci il doppio del pollo: metà serve martedì a pranzo",
+    "porzioni": {
+     "io": {
+      "items": [
+       {
+        "cibo": "pollo",
+        "q": 150,
+        "u": "g"
+       },
+       {
+        "cibo": "verdure",
+        "q": 300,
+        "u": "g"
+       },
+       {
+        "cibo": "pane",
+        "q": 40,
+        "u": "g"
+       },
+       {
+        "cibo": "olio",
+        "q": 10,
+        "u": "g"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "mar": {
+   "pranzo": {
+    "piatto": "Insalata di riso con il pollo avanzato e verdure crude",
+    "porzioni": {
+     "io": {
+      "items": [
+       {
+        "cibo": "pollo cotto",
+        "q": 100,
+        "u": "g"
+       },
+       {
+        "cibo": "riso",
+        "q": 60,
+        "u": "g"
+       },
+       {
+        "cibo": "verdure",
+        "q": 250,
+        "u": "g"
+       },
+       {
+        "cibo": "olio",
+        "q": 10,
+        "u": "g"
+       }
+      ]
+     }
+    }
+   },
+   "cena": {
+    "piatto": "Salmone al forno, broccoli al vapore, pane",
+    "porzioni": {
+     "io": {
+      "items": [
+       {
+        "cibo": "salmone",
+        "q": 130,
+        "u": "g"
+       },
+       {
+        "cibo": "broccoli",
+        "q": 300,
+        "u": "g"
+       },
+       {
+        "cibo": "pane",
+        "q": 40,
+        "u": "g"
+       },
+       {
+        "cibo": "olio",
+        "q": 10,
+        "u": "g"
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

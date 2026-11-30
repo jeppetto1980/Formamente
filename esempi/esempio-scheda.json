@@ -1,0 +1,232 @@
+{
+ "tipo": "scheda",
+ "versione": 1,
+ "titolo": "Forza in casa · Schede A e B",
+ "settimane": 2,
+ "riscaldamento": 5,
+ "defaticamento": 10,
+ "regole": [
+  "Ritmo: 2 secondi per spingere o tirare, 3 secondi per tornare. Mai a scatti.",
+  "Carico: l'ultima ripetizione deve lasciarti ancora 2-3 ripetizioni di riserva. Mai fino al cedimento.",
+  "Respiro: non trattenere mai il fiato. Espira nello sforzo, inspira nel ritorno.",
+  "Recupero: 60-90 secondi tra le serie.",
+  "Progressione: quando tutte le serie sono facili, aggiungi 1-2 kg.",
+  "Non allenarti a digiuno."
+ ],
+ "esercizi": {
+  "lat": {
+   "nome": "Lat machine presa larga",
+   "attrezzi": [
+    "lat"
+   ],
+   "carico": "macchina",
+   "zone": [
+    "spalla",
+    "gomito"
+   ],
+   "parti": "Siediti con le cosce bloccate sotto i cuscini, afferra la barra poco più larga delle spalle, palmi in avanti, petto in fuori.",
+   "esegui": "Tira la barra verso la parte alta del petto portando i gomiti in basso e indietro; risali lentamente a braccia quasi distese. Espira mentre tiri.",
+   "errori": "Tirare dietro la nuca, dondolare col busto, alzare le spalle verso le orecchie."
+  },
+  "panca": {
+   "nome": "Panca piana con manubri",
+   "attrezzi": [
+    "panca",
+    "manubri"
+   ],
+   "carico": "manubri",
+   "zone": [
+    "spalla",
+    "gomito",
+    "polso"
+   ],
+   "parti": "Sdraiato sulla panca, piedi a terra, scapole indietro e in basso, manubri sopra il petto a braccia distese, palmi in avanti.",
+   "esegui": "Scendi in 3 secondi finché i gomiti sono poco sotto la panca, a 45° dal busto; spingi su fino a braccia quasi distese, senza bloccare i gomiti. Inspira scendendo, espira spingendo.",
+   "errori": "Inarcare la schiena, far sbattere i manubri, trattenere il fiato."
+  },
+  "legext": {
+   "nome": "Leg extension",
+   "attrezzi": [
+    "legext"
+   ],
+   "carico": "macchina",
+   "zone": [
+    "ginocchio"
+   ],
+   "parti": "Schiena ben appoggiata, rullo sulle caviglie appena sopra il piede, ginocchia in linea con l'asse della macchina.",
+   "esegui": "Stendi le gambe fino a quasi in linea senza bloccare le ginocchia, pausa 1 secondo, scendi in 3 secondi. Espira salendo.",
+   "errori": "Scatti, sollevare il sedere dal sedile, carico troppo alto."
+  },
+  "ponte": {
+   "nome": "Ponte glutei",
+   "attrezzi": [],
+   "carico": "corpo",
+   "zone": [
+    "schiena"
+   ],
+   "parti": "Sdraiato sul tappetino, ginocchia piegate, piedi a terra larghi come le anche, braccia lungo i fianchi.",
+   "esegui": "Spingi sui talloni e solleva il bacino fino a formare una linea spalle-bacino-ginocchia; stringi i glutei 2 secondi; scendi lentamente. Espira in salita.",
+   "errori": "Inarcare la zona lombare, spingere sul collo."
+  },
+  "plank": {
+   "nome": "Plank sulle ginocchia",
+   "attrezzi": [],
+   "carico": "tempo",
+   "zone": [
+    "spalla",
+    "schiena"
+   ],
+   "parti": "Avambracci a terra con i gomiti sotto le spalle, ginocchia sul tappetino.",
+   "esegui": "Linea retta dalla testa alle ginocchia, addome contratto, sguardo a terra, respira normalmente. Aggiungi 5 secondi a settimana fino a 30-40 secondi.",
+   "errori": "Bacino alto o schiena a banana, trattenere il fiato."
+  },
+  "rematore": {
+   "nome": "Rematore con manubrio appoggiato alla panca",
+   "attrezzi": [
+    "panca",
+    "manubri"
+   ],
+   "carico": "manubri",
+   "zone": [
+    "spalla",
+    "gomito",
+    "schiena"
+   ],
+   "parti": "Ginocchio e mano dello stesso lato sulla panca, schiena piatta e parallela al pavimento, altro piede a terra, manubrio in mano a braccio disteso.",
+   "esegui": "Tira il manubrio verso il fianco con il gomito vicino al corpo, stringi la scapola, scendi in 3 secondi. Espira tirando.",
+   "errori": "Ruotare il busto, strattonare, inarcare la schiena."
+  },
+  "military": {
+   "nome": "Military press seduto (spinta sopra la testa)",
+   "attrezzi": [
+    "panca",
+    "manubri"
+   ],
+   "carico": "manubri",
+   "zone": [
+    "spalla",
+    "gomito",
+    "polso"
+   ],
+   "parti": "Seduto sulla panca con la schiena dritta (schienale quasi verticale se regolabile), manubri all'altezza delle spalle, gomiti a 90°.",
+   "esegui": "Spingi in alto fino a braccia quasi distese, scendi in 3 secondi. Espira in salita.",
+   "errori": "Inarcare la schiena, bloccare i gomiti, trattenere il fiato."
+  },
+  "legcurl": {
+   "nome": "Leg curl",
+   "attrezzi": [
+    "legcurl"
+   ],
+   "carico": "macchina",
+   "zone": [
+    "ginocchio"
+   ],
+   "parti": "Regola il rullo appena sopra i talloni, schiena e bacino ben appoggiati.",
+   "esegui": "Porta i talloni verso i glutei piegando le ginocchia a circa 90°, pausa 1 secondo, torna in 3 secondi. Espira nella flessione.",
+   "errori": "Scatti, sollevare il bacino, carico eccessivo."
+  },
+  "squat": {
+   "nome": "Squat alla panca",
+   "attrezzi": [
+    "panca"
+   ],
+   "carico": "corpo",
+   "zone": [
+    "ginocchio",
+    "anca",
+    "caviglia"
+   ],
+   "parti": "Dai le spalle alla panca, piedi larghi come le spalle con le punte leggermente aperte, braccia in avanti.",
+   "esegui": "Spingi il bacino indietro e scendi fino a sederti sulla panca senza lasciarti cadere, schiena dritta; spingi sui talloni e rialzati. Inspira scendendo, espira salendo.",
+   "errori": "Ginocchia che cedono verso l'interno, peso sulle punte, sbattere sulla panca."
+  },
+  "crunch": {
+   "nome": "Crunch sulla panca",
+   "attrezzi": [
+    "panca"
+   ],
+   "carico": "corpo",
+   "zone": [
+    "schiena"
+   ],
+   "parti": "Sdraiato sulla panca, ginocchia piegate e piedi a terra, mani incrociate sul petto.",
+   "esegui": "Solleva solo le scapole di pochi centimetri contraendo l'addome, la zona lombare resta appoggiata, scendi lentamente. Espira in salita.",
+   "errori": "Tirare il collo con le mani, usare lo slancio."
+  }
+ },
+ "sedute": {
+  "A": [
+   {
+    "es": "lat",
+    "serie": 3,
+    "rip": 10,
+    "rec": 90
+   },
+   {
+    "es": "panca",
+    "serie": 3,
+    "rip": 10,
+    "rec": 90
+   },
+   {
+    "es": "legext",
+    "serie": 3,
+    "rip": 12,
+    "rec": 60
+   },
+   {
+    "es": "ponte",
+    "serie": 3,
+    "rip": 12,
+    "rec": 60
+   },
+   {
+    "es": "plank",
+    "serie": 3,
+    "sec": 20,
+    "rec": 60
+   }
+  ],
+  "B": [
+   {
+    "es": "rematore",
+    "serie": 3,
+    "rip": 10,
+    "rec": 60,
+    "perLato": true
+   },
+   {
+    "es": "military",
+    "serie": 3,
+    "rip": 10,
+    "rec": 90
+   },
+   {
+    "es": "legcurl",
+    "serie": 3,
+    "rip": 12,
+    "rec": 60
+   },
+   {
+    "es": "squat",
+    "serie": 3,
+    "rip": 10,
+    "rec": 90
+   },
+   {
+    "es": "crunch",
+    "serie": 3,
+    "rip": 12,
+    "rec": 60
+   }
+  ]
+ },
+ "rotazione": [
+  "A",
+  "B",
+  "A",
+  "B",
+  "A",
+  "B"
+ ]
+}
