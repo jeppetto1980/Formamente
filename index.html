@@ -464,7 +464,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -521,8 +521,8 @@ function curW(){const ws=logs('settimana').filter(e=>num(e.v.peso)!=null);return
 function curWaist(){const ws=logs('settimana').filter(e=>num(e.v.girovita)!=null);return ws.length?num(ws[ws.length-1].v.girovita):num(P().girovita)}
 function bmiOf(w,h){return w&&h?w/((h/100)**2):null}
 function bmiCat(b){if(b==null)return'';if(b<18.5)return'sottopeso';if(b<25)return'normopeso';if(b<30)return'sovrappeso';return'obesità'}
-function actFactor(p){const n=(p.giorni||[]).length;return n===0?1.2:n<=3?1.375:1.55}
-function kcalOf(p,w){const a=age(p),h=num(p.altezza);if(!w||!h||!a||!p.sesso)return null;const bmr=10*w+6.25*h-5*a+(p.sesso==='M'?5:-161);const tdee=bmr*actFactor(p);let target=tdee;if(p.obiettivo==='dimagrire')target=Math.max(tdee-500,p.sesso==='M'?1500:1200);return{bmr:Math.round(bmr),tdee:Math.round(tdee/10)*10,target:Math.round(target/10)*10}}
+function actFactor(p){const n=(p.giorni||[]).length;return n<=3?1.2:n<=5?1.375:1.55}
+function kcalOf(p,w){const a=age(p),h=num(p.altezza);if(!w||!h||!a||!p.sesso)return null;const bmr=10*w+6.25*h-5*a+(p.sesso==='M'?5:-161);const tdee=bmr*actFactor(p);let target=tdee;if(p.obiettivo==='dimagrire'){const lo=p.sesso==='M'?1500:1200,hi=p.sesso==='M'?1800:1500;target=Math.min(hi,Math.max(lo,tdee-750))}return{bmr:Math.round(bmr),tdee:Math.round(tdee/10)*10,target:Math.round(target/10)*10}}
 function latestExam(){const ex=(P().esami||[]).slice().sort((a,b)=>a.data<b.data?-1:1);return ex.length?ex[ex.length-1]:null}
 const medico=()=>hasDiab()?'Portalo al diabetologo.':'Portalo al medico.';
 
@@ -667,7 +667,7 @@ function targets(p=P()){
  const h=num(p.altezza)/100,wRef=Math.min(w,27*h*h);
  const perKg=['dimagrire','forza'].includes(p.obiettivo)?1.2:1.0;
  const Pg=Math.round(Math.min(wRef*perKg,kcal*0.20/4));
- let C,F;if(hasDiab()){C=Math.round(kcal*0.45/4);F=Math.round((kcal-Pg*4-C*4)/9)}else{F=Math.round(kcal*0.30/9);C=Math.round((kcal-Pg*4-F*9)/4)}
+ let C,F;if(hasDiab()){C=Math.round(kcal*0.40/4);F=Math.round((kcal-Pg*4-C*4)/9)}else{F=Math.round(kcal*0.30/9);C=Math.round((kcal-Pg*4-F*9)/4)}
  return{kcal,p:Pg,c:C,f:F,bmr:k.bmr,tdee:k.tdee,perKg,wRef:Math.round(wRef)}}
 
 /* ---- calcoli su alimenti ---- */
@@ -680,15 +680,18 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function itm(id,g,label){const f=FOODS[id];if(f.unit)return{id,cibo:label||f.nome,q:Math.round(g/f.unit),u:'n',g};return{id,cibo:label||f.nome,q:g,u:f.u||'g',g}}
 function opt(nome,items,extra={}){const t=sumM(items.filter(i=>i.id&&FOODS[i.id]).map(i=>mac(i.id,i.g)));return{nome,items,...rnd(t),...extra}}
 
-function solveMain(pid,cid,veg,T,o={}){
+function carbCap(){const v=num(P().glic&&P().glic.carbMax);return hasDiab()?(v||45):null}
+function solveMain(pid,cid,veg,T0,o={}){
+ const cap=carbCap();const T={...T0,c:cap?Math.min(T0.c,cap):T0.c};const oilMax=P().obiettivo==='dimagrire'?10:20;
  const pf=FOODS[pid],cf=cid&&!o.noCarb?FOODS[cid]:null;const vg=o.noCarb?350:(hasDiab()?300:250);const vm=mac('verdure',vg);
  let pg=pf.min,cg=cf?cf.min:0;
  for(let i=0;i<4;i++){const cm=cf?mac(cf.id,cg):ZERO;pg=clamp((T.p-vm.p-cm.p)/pf.p*100,pf.min,pf.max);const pm=mac(pid,pg);
   if(cf){cg=(T.c-vm.c-pm.c)/cf.c*100;cg=cg<cf.min*0.6?0:clamp(cg,cf.min,cf.max)}}
+ if(cap){const tc=()=>vm.c+mac(pid,pg).c+(cf&&cg?mac(cf.id,cg).c:0);if(tc()>cap&&cf&&cg){cg=Math.max(0,(cap-vm.c-mac(pid,pg).c)/cf.c*100);if(cg<cf.min*0.6)cg=0}if(tc()>cap&&pf.c>0){pg=Math.max(pf.min*0.8,(cap-vm.c-(cf&&cg?mac(cf.id,cg).c:0))/pf.c*100)}}
  pg=pf.unit?clamp(Math.round(pg/pf.unit),1,3)*pf.unit:r10(pg);
  cg=cf?(['patate','pane_int'].includes(cf.id)?r10(cg):r5(cg)):0;
  const base=sumM([vm,mac(pid,pg),cg?mac(cf.id,cg):ZERO]);
- const og=clamp(r5((T.f-base.f)/0.999),5,20);
+ const og=clamp(r5((T.f-base.f)/0.999),5,oilMax);
  const items=[{id:'verdure',cibo:veg,q:vg,u:'g',g:vg},itm(pid,pg)];if(cg)items.push(itm(cf.id,cg));items.push(itm('olio',og));
  return opt(capz(short(pf.nome))+(cg?' con '+short(cf.nome):'')+' e '+veg,items,{cat:pf.cat})}
 
@@ -802,10 +805,10 @@ function howSheet(){const p=P(),T=S.menu&&S.menu.target;
  <div class="kv"><span>Metabolismo basale (Mifflin-St Jeor)</span><span>${fmt(T.bmr,0)} kcal</span></div>
  <div class="kv"><span>× attività (${(p.giorni||[]).length} sedute/sett.)</span><span>${fmt(T.tdee,0)} kcal</span></div>
  <div class="kv"><span>Obiettivo giornaliero</span><span>${fmt(T.kcal,0)} kcal</span></div>
- <p class="hint">${p.obiettivo==='dimagrire'?'Fabbisogno meno 500 kcal (circa 0,5 kg a settimana), mai sotto 1500 kcal per gli uomini e 1200 per le donne.':'Pari al fabbisogno stimato.'}</p>
+ <p class="hint">${p.obiettivo==='dimagrire'?'Fabbisogno meno 750 kcal, tenuto tra 1500 e 1800 kcal per gli uomini e tra 1200 e 1500 per le donne (indicazioni dell\'American Diabetes Association per dimagrire).':'Pari al fabbisogno stimato.'} Attività: fattore 1,2 fino a 3 sedute a settimana, 1,375 con 4-5, 1,55 oltre.</p>
  <div class="kv" style="margin-top:8px"><span>Proteine</span><span>${T.p} g</span></div><p class="hint">${fmt(T.perKg)} g per kg di peso di riferimento (${T.wRef} kg), al massimo il 20% delle calorie.</p>
- <div class="kv"><span>Carboidrati</span><span>${T.c} g</span></div><div class="kv"><span>Grassi</span><span>${T.f} g</span></div>
- <p class="hint">${hasDiab()?'Con il diabete: carboidrati al 45% delle calorie, scelti tra quelli integrali o a basso indice glicemico (niente patate né pasta bianca), e ordine nel piatto verdura → proteina → carboidrato.':'Grassi al 30% delle calorie, il resto da carboidrati.'}</p>
+ <div class="kv"><span>Carboidrati</span><span>${T.c} g</span></div>${P().obiettivo==='dimagrire'?'<p class="hint">Olio al massimo 10 g a pasto.</p>':''}<div class="kv"><span>Grassi</span><span>${T.f} g</span></div>
+ <p class="hint">${hasDiab()?`Con il diabete: carboidrati al 40% delle calorie e al massimo ${carbCap()} g a pranzo e a cena, scelti tra quelli integrali o a basso indice glicemico (niente patate né pasta bianca); ordine nel piatto verdura → proteina → carboidrato.`:'Grassi al 30% delle calorie, il resto da carboidrati.'}</p>
  <div class="kv" style="margin-top:8px"><span>Distribuzione</span><span>${sm.map(k=>MEAL_L[k]+' '+Math.round(SHARE[k]*100)+'%').join(' · ')}${sm.length?' · ':''}il resto a pranzo (55%) e cena (45%)</span></div>
  <p class="hint">Ogni settimana: pesce 3 volte, legumi ${S.menu&&latestExam()&&num(latestExam().v.potassio)>=5?'2 (potassio alto agli esami)':'3'}, uova 2, carne rossa 1, formaggi freschi 1, il resto carne bianca. Gli alimenti esclusi non compaiono mai.</p>
  <p class="hint">${FOODS_SRC}</p>
@@ -1089,11 +1092,11 @@ const STEPS={
     rev('rAltro',fld('Altro',inp('patAltro',p.altro,'Scrivi quale','text')),z.includes('altro'))+
     rev('rDiab',`<div class="note info" style="margin-bottom:14px">Con il diabete l'app ti chiede la glicemia nel diario (sempre da glucometro, a mano) e controlla i valori sotto 70.</div>`+
      fld('Quali glicemie misuri?',chipsHTML('glm',[['digiuno','A digiuno'],['allen','Prima dell\'allenamento'],['post','2 ore dopo i pasti']],D.glic.misure))+
-     `<div class="grid2">${fld('Ultima a digiuno',inp('glUlt',D.glic.ultima,'','numeric','mg/dl','data-glic="1"'))}${fld('Soglia del medico',inp('glSog',D.glic.soglia,'','numeric','mg/dl'))}</div><p class="hint" style="margin-top:-8px;margin-bottom:6px">Soglia: il valore a digiuno oltre cui il medico vuole essere avvisato. Se non la sai, lasciala vuota.</p>`,z.includes('diabete'))
+     `<div class="grid2">${fld('Ultima a digiuno',inp('glUlt',D.glic.ultima,'','numeric','mg/dl','data-glic="1"'))}${fld('Soglia del medico',inp('glSog',D.glic.soglia,'','numeric','mg/dl'))}</div><p class="hint" style="margin-top:-8px;margin-bottom:6px">Soglia: il valore a digiuno oltre cui il medico vuole essere avvisato. Se non la sai, lasciala vuota.</p>`+fld('Carboidrati massimi a pranzo e cena',inp('glCarb',D.glic.carbMax,'45','numeric','g'),'Valore iniziale prudente: 45 g. Fallo confermare al diabetologo.'),z.includes('diabete'))
    ,p.has==='si')},
   sync:()=>{const on=segVal('pat')==='si',z=chipVals('patz');setReveal('rPat',on);setReveal('rAltro',z.includes('altro'));setReveal('rDiab',on&&z.includes('diabete'))},
   c:D=>{const z=chipVals('patz'),p=D.patologie;p.has=segVal('pat');p.diabete=z.includes('diabete');p.aritmia=z.includes('aritmia');p.ipertensione=z.includes('ipertensione');p.altro=z.includes('altro')?inVal('patAltro'):'';
-   D.glic.misure=chipVals('glm');D.glic.ultima=num(inVal('glUlt'));D.glic.soglia=num(inVal('glSog'))},
+   D.glic.misure=chipVals('glm');D.glic.ultima=num(inVal('glUlt'));D.glic.soglia=num(inVal('glSog'));D.glic.carbMax=num(inVal('glCarb'))},
   v:D=>!D.patologie.has?'Rispondi sì o no.':(D.patologie.has==='si'&&!D.patologie.diabete&&!D.patologie.aritmia&&!D.patologie.ipertensione&&!D.patologie.altro)?'Scegli almeno una voce o rispondi no.':(D.patologie.diabete&&!D.glic.misure.length)&&'Scegli almeno una misurazione.'},
  terapie:{t:'Terapie in corso',s:'Le inserisci tu, a mano. L\'app non le modifica mai.',
   r:D=>fld('Assumi farmaci?',segHTML('ter',YN,D.terapie.has))+rev('rTer',
@@ -1136,7 +1139,7 @@ const STEPS={
  fine:{t:'Tutto pronto',s:'Ecco il tuo punto di partenza.',
   r:D=>{const m=isMinorD(D);const b=bmiOf(D.peso,D.altezza);const k=m?null:kcalOf(D,D.peso);const wh=D.girovita&&D.altezza?D.girovita/D.altezza:null;
    return `<div class="card" style="box-shadow:none;border:2px solid var(--line)">${m?`<div class="kv"><span>Sedute a settimana</span><span>${D.giorni.length}</span></div><div class="kv"><span>Obiettivo acqua</span><span>${fmt(D.acquaObj,2)} L</span></div>`:
-    `<div class="kv"><span>BMI</span><span>${fmt(b)} · ${bmiCat(b)}</span></div>${wh?`<div class="kv"><span>Rapporto vita/altezza</span><span>${fmt(wh,2)} (meglio sotto 0,5)</span></div>`:''}${k?`<div class="kv"><span>Fabbisogno stimato</span><span>${fmt(k.tdee,0)} kcal</span></div>${D.obiettivo==='dimagrire'?`<div class="kv"><span>Per calare 0,5 kg/sett.</span><span>circa ${fmt(k.target,0)} kcal</span></div>`:''}`:''}<div class="kv"><span>Sedute a settimana</span><span>${D.giorni.length}</span></div>`}</div>
+    `<div class="kv"><span>BMI</span><span>${fmt(b)} · ${bmiCat(b)}</span></div>${wh?`<div class="kv"><span>Rapporto vita/altezza</span><span>${fmt(wh,2)} (meglio sotto 0,5)</span></div>`:''}${k?`<div class="kv"><span>Fabbisogno stimato</span><span>${fmt(k.tdee,0)} kcal</span></div>${D.obiettivo==='dimagrire'?`<div class="kv"><span>Obiettivo per dimagrire</span><span>circa ${fmt(k.target,0)} kcal</span></div>`:''}`:''}<div class="kv"><span>Sedute a settimana</span><span>${D.giorni.length}</span></div>`}</div>
    ${m?'':`<p class="hint">Le calorie sono una stima (formula Mifflin-St Jeor), non una prescrizione.${D.patologie.diabete?' Con il diabete il piano alimentare si concorda con il diabetologo.':''}</p>`}
    <div class="note warn" style="margin-top:14px">L'app non sostituisce il medico. Per farmaci e terapie decide sempre lui.</div>`},c:()=>{},v:()=>null,btn:'Entra nell\'app'}
 };
