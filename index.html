@@ -479,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='2.1.2';
+const VERSION='2.1.3';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -1847,6 +1847,7 @@ ACT.notif=async()=>{if(!('Notification' in window))return toast('Questo browser 
 
 applyTheme();
 if(S.profile){if(S.wip)TAB='all';renderMain();if(S.wip)keepAwake(true)}else openWizard();
+document.addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&!im.dataset.retry&&/img\/ex\//.test(im.src)){im.dataset.retry=1;setTimeout(()=>{im.src=im.src.split('?')[0]+'?r='+Date.now()},800)}},true);
 </script>
 </body>
 </html>

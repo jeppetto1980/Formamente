@@ -1,5 +1,5 @@
 // Forma — service worker: funziona offline, si aggiorna da solo quando sei online.
-const CACHE = 'forma-v2.1.2';
+const CACHE = 'forma-v2.1.3';
 const FONTS = 'forma-fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png','./img/ex/lat.jpg','./img/ex/panca.jpg','./img/ex/legext.jpg','./img/ex/ponte.jpg','./img/ex/plank.jpg','./img/ex/rematore.jpg','./img/ex/military.jpg','./img/ex/legcurl.jpg','./img/ex/squat.jpg','./img/ex/crunch.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -16,10 +16,18 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // Rete prima (per ricevere gli aggiornamenti), cache se sei offline.
+  // Immagini degli esercizi: dalla cache se ci sono (non cambiano), altrimenti dalla rete.
+  if (url.pathname.includes('/img/')) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return r;
+    })));
+    return;
+  }
+  // Pagine e file dell'app: rete prima (per ricevere gli aggiornamenti), cache se sei offline.
   e.respondWith(
-    fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; })
+      .catch(() => caches.match(e.request).then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
 
