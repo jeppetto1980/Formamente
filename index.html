@@ -450,6 +450,21 @@ body{background:var(--bg)}
 [data-theme=dark] .restin{background:#3a2e0e}
 [data-theme=dark] .hero,[data-theme=dark] .tabbar{background:#0f2744}
 [data-theme=dark] .tabbar{border:0}
+
+/* ---------- v2.0 fitness ---------- */
+.exImg{display:block;width:100%;border-radius:16px;margin:12px 0 4px;background:#fff;aspect-ratio:16/9;object-fit:contain}
+.exThumb{width:74px;height:46px;object-fit:contain;border-radius:10px;background:#fff;flex:none;border:1px solid var(--line)}
+.exstrip{display:flex;gap:10px;overflow-x:auto;margin:14px -4px 6px;padding:2px 4px 6px;scrollbar-width:none}
+.exstrip::-webkit-scrollbar{display:none}
+.exthumb{flex:none;width:150px;border:0;background:#F3F6FA;border-radius:16px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.exthumb img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-radius:11px}
+.exthumb .noimg{display:grid;place-items:center;aspect-ratio:16/9;font-size:28px}
+.et-n{font-size:13px;font-weight:700;line-height:1.2;margin-top:4px}
+.et-s{font-size:12px;color:var(--mute);font-weight:600}
+.todaycard h2{font-size:24px}
+.wday i.plan{background:rgba(255,255,255,.35)}
+.wday.today i.plan{background:rgba(17,50,89,.35)}
+[data-theme=dark] .exthumb{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -464,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='1.3.1';
+const VERSION='2.0.0';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -513,9 +528,9 @@ function addLog(t,data,v){const e={id:uid(),t,data,ts:Date.now(),v};S.log.push(e
 /* ---------- calcoli profilo ---------- */
 function age(p=P()){if(!p||p.eta==null)return null;const yrs=Math.floor((Date.now()-new Date(p.etaData+'T12:00:00').getTime())/(365.25*864e5));return num(p.eta)+Math.max(0,yrs)}
 const minor=(p=P())=>(age(p)??99)<18;
-const hasDiab=(p=P())=>!!(p&&p.patologie&&p.patologie.has==='si'&&p.patologie.diabete);
-const hasCardio=(p=P())=>!!(p&&p.patologie&&p.patologie.has==='si'&&p.patologie.aritmia);
-const betaB=(p=P())=>!!(p&&p.betaBloccante);
+const hasDiab=()=>false;
+const hasCardio=()=>false;
+const betaB=()=>false;
 const zoneF=(p=P())=>p&&p.fastidi&&p.fastidi.has==='si'?p.fastidi.zone:[];
 function curW(){const ws=logs('settimana').filter(e=>num(e.v.peso)!=null);return ws.length?num(ws[ws.length-1].v.peso):num(P().peso)}
 function curWaist(){const ws=logs('settimana').filter(e=>num(e.v.girovita)!=null);return ws.length?num(ws[ws.length-1].v.girovita):num(P().girovita)}
@@ -532,43 +547,43 @@ const ZONE={spalla:'Spalla',gomito:'Gomito',polso:'Polso',schiena:'Schiena',anca
 const SCHEDA_DEF={tipo:'scheda',versione:1,titolo:'Forza in casa · Schede A e B',settimane:2,riscaldamento:5,defaticamento:10,
  regole:['Ritmo: 2 secondi per spingere o tirare, 3 secondi per tornare. Mai a scatti.','Carico: l\'ultima ripetizione deve lasciarti ancora 2-3 ripetizioni di riserva. Mai fino al cedimento.','Respiro: non trattenere mai il fiato. Espira nello sforzo, inspira nel ritorno.','Recupero: 60-90 secondi tra le serie.','Progressione: quando tutte le serie sono facili, aggiungi 1-2 kg.','Non allenarti a digiuno.'],
  esercizi:{
-  lat:{nome:'Lat machine presa larga',attrezzi:['lat'],carico:'macchina',zone:['spalla','gomito'],
+  lat:{img:'img/ex/lat.jpg',nome:'Lat machine presa larga',attrezzi:['lat'],carico:'macchina',zone:['spalla','gomito'],
    parti:'Siediti con le cosce bloccate sotto i cuscini, afferra la barra poco più larga delle spalle, palmi in avanti, petto in fuori.',
    esegui:'Tira la barra verso la parte alta del petto portando i gomiti in basso e indietro; risali lentamente a braccia quasi distese. Espira mentre tiri.',
    errori:'Tirare dietro la nuca, dondolare col busto, alzare le spalle verso le orecchie.'},
-  panca:{nome:'Panca piana con manubri',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','polso'],
+  panca:{img:'img/ex/panca.jpg',nome:'Panca piana con manubri',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','polso'],
    parti:'Sdraiato sulla panca, piedi a terra, scapole indietro e in basso, manubri sopra il petto a braccia distese, palmi in avanti.',
    esegui:'Scendi in 3 secondi finché i gomiti sono poco sotto la panca, a 45° dal busto; spingi su fino a braccia quasi distese, senza bloccare i gomiti. Inspira scendendo, espira spingendo.',
    errori:'Inarcare la schiena, far sbattere i manubri, trattenere il fiato.'},
-  legext:{nome:'Leg extension',attrezzi:['legext'],carico:'macchina',zone:['ginocchio'],
+  legext:{img:'img/ex/legext.jpg',nome:'Leg extension',attrezzi:['legext'],carico:'macchina',zone:['ginocchio'],
    parti:'Schiena ben appoggiata, rullo sulle caviglie appena sopra il piede, ginocchia in linea con l\'asse della macchina.',
    esegui:'Stendi le gambe fino a quasi in linea senza bloccare le ginocchia, pausa 1 secondo, scendi in 3 secondi. Espira salendo.',
    errori:'Scatti, sollevare il sedere dal sedile, carico troppo alto.'},
-  ponte:{nome:'Ponte glutei',attrezzi:[],carico:'corpo',zone:['schiena'],
+  ponte:{img:'img/ex/ponte.jpg',nome:'Ponte glutei',attrezzi:[],carico:'corpo',zone:['schiena'],
    parti:'Sdraiato sul tappetino, ginocchia piegate, piedi a terra larghi come le anche, braccia lungo i fianchi.',
    esegui:'Spingi sui talloni e solleva il bacino fino a formare una linea spalle-bacino-ginocchia; stringi i glutei 2 secondi; scendi lentamente. Espira in salita.',
    errori:'Inarcare la zona lombare, spingere sul collo.'},
-  plank:{nome:'Plank sulle ginocchia',attrezzi:[],carico:'tempo',zone:['spalla','schiena'],
+  plank:{img:'img/ex/plank.jpg',nome:'Plank sulle ginocchia',attrezzi:[],carico:'tempo',zone:['spalla','schiena'],
    parti:'Avambracci a terra con i gomiti sotto le spalle, ginocchia sul tappetino.',
    esegui:'Linea retta dalla testa alle ginocchia, addome contratto, sguardo a terra, respira normalmente. Aggiungi 5 secondi a settimana fino a 30-40 secondi.',
    errori:'Bacino alto o schiena a banana, trattenere il fiato.'},
-  rematore:{nome:'Rematore con manubrio appoggiato alla panca',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','schiena'],
+  rematore:{img:'img/ex/rematore.jpg',nome:'Rematore con manubrio appoggiato alla panca',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','schiena'],
    parti:'Ginocchio e mano dello stesso lato sulla panca, schiena piatta e parallela al pavimento, altro piede a terra, manubrio in mano a braccio disteso.',
    esegui:'Tira il manubrio verso il fianco con il gomito vicino al corpo, stringi la scapola, scendi in 3 secondi. Espira tirando.',
    errori:'Ruotare il busto, strattonare, inarcare la schiena.'},
-  military:{nome:'Military press seduto (spinta sopra la testa)',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','polso'],
+  military:{img:'img/ex/military.jpg',nome:'Military press seduto (spinta sopra la testa)',attrezzi:['panca','manubri'],carico:'manubri',zone:['spalla','gomito','polso'],
    parti:'Seduto sulla panca con la schiena dritta (schienale quasi verticale se regolabile), manubri all\'altezza delle spalle, gomiti a 90°.',
    esegui:'Spingi in alto fino a braccia quasi distese, scendi in 3 secondi. Espira in salita.',
    errori:'Inarcare la schiena, bloccare i gomiti, trattenere il fiato.'},
-  legcurl:{nome:'Leg curl',attrezzi:['legcurl'],carico:'macchina',zone:['ginocchio'],
+  legcurl:{img:'img/ex/legcurl.jpg',nome:'Leg curl',attrezzi:['legcurl'],carico:'macchina',zone:['ginocchio'],
    parti:'Regola il rullo appena sopra i talloni, schiena e bacino ben appoggiati.',
    esegui:'Porta i talloni verso i glutei piegando le ginocchia a circa 90°, pausa 1 secondo, torna in 3 secondi. Espira nella flessione.',
    errori:'Scatti, sollevare il bacino, carico eccessivo.'},
-  squat:{nome:'Squat alla panca',attrezzi:['panca'],carico:'corpo',zone:['ginocchio','anca','caviglia'],
+  squat:{img:'img/ex/squat.jpg',nome:'Squat alla panca',attrezzi:['panca'],carico:'corpo',zone:['ginocchio','anca','caviglia'],
    parti:'Dai le spalle alla panca, piedi larghi come le spalle con le punte leggermente aperte, braccia in avanti.',
    esegui:'Spingi il bacino indietro e scendi fino a sederti sulla panca senza lasciarti cadere, schiena dritta; spingi sui talloni e rialzati. Inspira scendendo, espira salendo.',
    errori:'Ginocchia che cedono verso l\'interno, peso sulle punte, sbattere sulla panca.'},
-  crunch:{nome:'Crunch sulla panca',attrezzi:['panca'],carico:'corpo',zone:['schiena'],
+  crunch:{img:'img/ex/crunch.jpg',nome:'Crunch sulla panca',attrezzi:['panca'],carico:'corpo',zone:['schiena'],
    parti:'Sdraiato sulla panca, ginocchia piegate e piedi a terra, mani incrociate sul petto.',
    esegui:'Solleva solo le scapole di pochi centimetri contraendo l\'addome, la zona lombare resta appoggiata, scendi lentamente. Espira in salita.',
    errori:'Tirare il collo con le mani, usare lo slancio.'}
@@ -580,6 +595,7 @@ const SCHEDA_DEF={tipo:'scheda',versione:1,titolo:'Forza in casa · Schede A e B
  rotazione:['A','B','A','B','A','B']
 };
 const scheda=()=>S.scheda||SCHEDA_DEF;
+const exImg=id=>{const e=scheda().esercizi[id];return (e&&e.img)||(SCHEDA_DEF.esercizi[id]&&SCHEDA_DEF.esercizi[id].img)||''};
 const exAvail=ex=>(ex.attrezzi||[]).every(a=>(P().attrezzi||[]).includes(a));
 const exCaution=ex=>(ex.zone||[]).filter(z=>zoneF().includes(z));
 function sessionsDone(){return logs('seduta').filter(e=>e.v.tipo!=='soft')}
@@ -1068,11 +1084,11 @@ function terapiaRow(t={}){return `<div class="trow" data-row="t"><input class="i
 function discoRow(d={}){return `<div class="trow two" data-row="d"><div class="inw"><input class="in" name="dk" placeholder="Disco" inputmode="decimal" value="${esc(d.kg??'')}"><span class="suf">kg</span></div><div class="inw"><input class="in" name="dn" placeholder="Quanti" inputmode="numeric" value="${esc(d.n??'')}"><span class="suf">pz</span></div><button type="button" class="rm" data-a="rmRow">×</button></div>`}
 
 const STEPS={
- welcome:{t:'Benvenuto in Forma',s:'Allenamento, menù e diario in un\'unica app. I tuoi dati restano solo su questo telefono.',
+ welcome:{t:'Benvenuto in Forma',s:'Il tuo allenamento in tasca. I tuoi dati restano solo su questo telefono.',
   r:()=>`<div class="welcome-logo">${I.logo}</div>
   <div class="feat"><div class="icon-bubble">🏋️</div><div><b>Schede guidate</b><p class="small muted">Serie, recuperi con timer, carichi e storico.</p></div></div>
-  <div class="feat"><div class="icon-bubble">🥗</div><div><b>Menù della settimana</b><p class="small muted">Lo importi, lo spunti, lo fai variare.</p></div></div>
-  <div class="feat"><div class="icon-bubble">📓</div><div><b>Diario e misure</b><p class="small muted">Pochi tocchi al giorno, avvisi di sicurezza.</p></div></div>
+  <div class="feat"><div class="icon-bubble">📈</div><div><b>Progressi</b><p class="small muted">Calendario, grafici dei carichi, foto.</p></div></div>
+  <div class="feat"><div class="icon-bubble">📓</div><div><b>Diario e misure</b><p class="small muted">Energia, dolori, peso e girovita in pochi tocchi.</p></div></div>
   <div class="feat"><div class="icon-bubble">🏅</div><div><b>Traguardi</b><p class="small muted">Premi per la costanza.</p></div></div>
   <button class="link" data-a="restore" style="margin-top:6px">Ho già un backup: ripristinalo</button>`,c:()=>{},v:()=>null,btn:'Iniziamo'},
  nome:{t:'Come ti chiami?',s:'Ti chiamerò così nell\'app.',r:D=>fld('Nome',inp('nome',D.nome,'Il tuo nome','text','','autocapitalize="words"')),c:D=>{D.nome=inVal('nome')},v:D=>!D.nome&&'Scrivi il tuo nome.'},
@@ -1137,11 +1153,11 @@ const STEPS={
   sync:()=>{const sel=chipVals('gg').map(Number).sort();const old=W.D.giorni;W.D.giorni=sel.map(d=>({d,ora:(old.find(g=>g.d===d)||{}).ora||($(`[name="ora${d}"]`)||{}).value||'18:30'}));renderDayTimes();const m=checkDays(sel);const el=$('#dayMsg');el.innerHTML=`<div class="note ${m.k}">${m.t}</div>`;if(m.k==='warn'){el.firstChild.classList.add('shake')}},
   c:D=>{D.giorni=chipVals('gg').map(Number).sort().map(d=>({d,ora:($(`[name="ora${d}"]`)||{}).value||'18:30'}))},v:D=>!D.giorni.length&&'Scegli almeno un giorno.'},
  fine:{t:'Tutto pronto',s:'Ecco il tuo punto di partenza.',
-  r:D=>{const m=isMinorD(D);const b=bmiOf(D.peso,D.altezza);const k=m?null:kcalOf(D,D.peso);const wh=D.girovita&&D.altezza?D.girovita/D.altezza:null;
+  r:D=>{const m=isMinorD(D);const b=bmiOf(D.peso,D.altezza);const k=null;const wh=D.girovita&&D.altezza?D.girovita/D.altezza:null;
    return `<div class="card" style="box-shadow:none;border:2px solid var(--line)">${m?`<div class="kv"><span>Sedute a settimana</span><span>${D.giorni.length}</span></div><div class="kv"><span>Obiettivo acqua</span><span>${fmt(D.acquaObj,2)} L</span></div>`:
     `<div class="kv"><span>BMI</span><span>${fmt(b)} · ${bmiCat(b)}</span></div>${wh?`<div class="kv"><span>Rapporto vita/altezza</span><span>${fmt(wh,2)} (meglio sotto 0,5)</span></div>`:''}${k?`<div class="kv"><span>Fabbisogno stimato</span><span>${fmt(k.tdee,0)} kcal</span></div>${D.obiettivo==='dimagrire'?`<div class="kv"><span>Obiettivo per dimagrire</span><span>circa ${fmt(k.target,0)} kcal</span></div>`:''}`:''}<div class="kv"><span>Sedute a settimana</span><span>${D.giorni.length}</span></div>`}</div>
-   ${m?'':`<p class="hint">Le calorie sono una stima (formula Mifflin-St Jeor), non una prescrizione.${D.patologie.diabete?' Con il diabete il piano alimentare si concorda con il diabetologo.':''}</p>`}
-   <div class="note warn" style="margin-top:14px">L'app non sostituisce il medico. Per farmaci e terapie decide sempre lui.</div>`},c:()=>{},v:()=>null,btn:'Entra nell\'app'}
+   
+   <div class="note warn" style="margin-top:14px">Se hai dubbi sulla tua salute, senti il medico prima di iniziare.</div>`},c:()=>{},v:()=>null,btn:'Entra nell\'app'}
 };
 function checkDays(ds){
  if(!ds.length)return{k:'info',t:'Scegli almeno un giorno.'};
@@ -1159,7 +1175,7 @@ function renderDayTimes(){const box=$('#dayTimes');if(!box)return;const have=new
   const after=$$('[data-dt]',box).find(e=>+e.dataset.dt>g.d&&want.some(w=>w.d===+e.dataset.dt));box.insertBefore(row,after||null)})}
 
 function openWizard(mode='first',only=null){
- const base=['welcome','nome','base','misure','obiettivo','patologie','terapie','esami','fastidi','cibo','abitudini','attrezzi','giorni','fine'];
+ const base=['welcome','nome','base','misure','obiettivo','fastidi','attrezzi','giorni','fine'];
  const steps=only?[only]:mode==='first'?base:base.filter(s=>!['welcome','esami','fine'].includes(s));
  W={mode,steps,i:0,D:JSON.parse(JSON.stringify(Object.assign(DEF_PROFILE(),S.profile||{}))),dir:'f'};
  renderWizard()}
@@ -1186,8 +1202,8 @@ function finishWizard(){
  delete D.esameDraft;if(first&&!D.creato)D.creato=today();
  if(D.glic&&num(D.glic.ultima)!=null&&first)upsertDay('diario',today(),{glic:num(D.glic.ultima)});
  S.profile=D;save();W=null;
- if(first){try{S.menu=generateMenu();S.fonte='menu';save()}catch(e){}TAB='oggi';renderMain();fxCard('Benvenuto, '+D.nome,'Profilo creato e menù calcolato','🚀');setTimeout(checkBadges,2900)}
- else{TAB='profilo';renderMain();toast(S.menu?'Salvato ✓ Rigenera il menù per applicare le modifiche':'Salvato ✓')}
+ if(first){TAB='oggi';renderMain();fxCard('Benvenuto, '+D.nome,'Profilo creato: si parte','🚀');setTimeout(checkBadges,2900)}
+ else{TAB='profilo';renderMain();toast('Salvato ✓')}
  navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}
 
 /* =====================================================================
@@ -1262,7 +1278,7 @@ function viewAll(){
   <div class="card"><h3>Regole d'oro</h3><ul class="small" style="padding-left:18px;margin:10px 0 0">${(sc.regole||[]).map(r=>`<li style="margin-bottom:6px">${esc(r)}</li>`).join('')}</ul></div>
  </div>`}
 function previewList(l){const sc=scheda();return (sc.sedute[l]||[]).map((it,i)=>{const ex=sc.esercizi[it.es]||{nome:it.es};const av=exAvail(ex),ca=exCaution(ex);
- return `<div class="ex${av?'':' off'}"><div class="ex-h"><div class="ex-n">${i+1}</div><div class="grow"><div class="ex-t">${esc(ex.nome)}</div><div class="ex-s">${it.serie}×${it.sec?it.sec+'″':it.rip}${it.perLato?' per lato':''} · recupero ${it.rec}″</div></div></div>${!av||ca.length?`<div class="ex-tags">${!av?'<span class="pill red">Attrezzo mancante</span>':''}${ca.map(z=>`<span class="pill yellow">Attenzione: ${ZONE[z]}</span>`).join('')}</div>`:''}</div>`}).join('')}
+ return `<div class="ex${av?'':' off'}" data-a="howto" data-es="${it.es}"><div class="ex-h">${exImg(it.es)?`<img class="exThumb" src="${exImg(it.es)}" alt="">`:`<div class="ex-n">${i+1}</div>`}<div class="grow"><div class="ex-t">${esc(ex.nome)}</div><div class="ex-s">${it.serie}×${it.sec?it.sec+'″':it.rip}${it.perLato?' per lato':''} · recupero ${it.rec}″</div></div></div>${!av||ca.length?`<div class="ex-tags">${!av?'<span class="pill red">Attrezzo mancante</span>':''}${ca.map(z=>`<span class="pill yellow">Attenzione: ${ZONE[z]}</span>`).join('')}</div>`:''}</div>`}).join('')}
 function notesCard(){const p=P(),n=[];
  if(betaB())n.push('💊 Con il beta-bloccante l\'intensità si regola a sensazione: la frequenza cardiaca non è un riferimento.');
  if(zoneF().includes('caviglia'))n.push('🦶 Caviglia / Achille: preferisci la ciclette, il tapis solo ogni tanto. Ghiaccio dopo la seduta. Se fa male: fermati e riduci la profondità degli esercizi per le gambe.');
@@ -1297,6 +1313,7 @@ function phaseExFull(){const w=S.wip,sc=scheda();
   const last=lastExData(it.es);const sg=suggestion(it.es,it,ex);const isT=ex.carico==='tempo',isC=ex.carico==='corpo';
   const lastTxt=last?`Ultima volta (${dateShort(last.data)}): ${last.sets.map(s=>(isT||isC?'':(num(s.kg)!=null?fmt(num(s.kg))+' kg × ':''))+(s.rip||'—')+(isT?'″':'')).join(' · ')}`:'Prima volta: scegli un peso con cui ti restano 2-3 ripetizioni di riserva.';
   return `<div class="card ex${allDone?' done':''}${!av||st.skip?' off':''}" data-ex="${it.es}"><div class="ex-h"><div class="ex-n">${i+1}</div><div class="grow"><div class="ex-t">${esc(ex.nome)}</div><div class="ex-s">${it.serie}×${isT?it.sec+'″':it.rip}${it.perLato?' per lato':''} · recupero ${it.rec}″</div></div></div>
+  ${exImg(it.es)?`<img class="exImg" src="${exImg(it.es)}" alt="Come si esegue: ${esc(ex.nome)}" data-a="howto" data-es="${it.es}">`:''}
   ${!av?'<div class="caution">Attrezzo mancante: esercizio saltato.</div>':''}
   ${ca.length?`<div class="caution">Zona sensibile (${ca.map(z=>ZONE[z]).join(', ')}): carico più leggero, movimento più corto, fermati al primo dolore. Se fa male, salta l'esercizio.</div>`:''}
   ${sg?`<div class="sugg">📈 ${sg}</div>`:''}
@@ -1480,7 +1497,7 @@ const ACT={
   if(w.es[id].sets.every(s=>s.done))card.classList.add('done');else card.classList.remove('done');
   if(st.done){const ex=sc.esercizi[id];const lastSet=k===w.es[id].sets.length-1;const nextIt=(sc.sedute[w.scheda]||[])[(sc.sedute[w.scheda]||[]).findIndex(x=>x.es===id)+1];showRest(it.rec,lastSet?(nextIt?'Prossimo: '+sc.esercizi[nextIt.es].nome:'Ultimo esercizio fatto!'):`${ex.nome} · serie ${k+2} di ${it.serie}`)}},
  exFlag:t=>{const st=S.wip.es[t.dataset.es];const f=t.dataset.f;st[f]=!st[f];t.classList.toggle('on',st[f]);save();if(f==='dolore'&&st.dolore){const ex=scheda().esercizi[t.dataset.es];openSheet(`<h2>🤕 Dolore</h2><p style="font-weight:600;line-height:1.5">Fermati su questo esercizio${(ex.zone||[]).includes('caviglia')||(ex.zone||[]).includes('ginocchio')?', metti del ghiaccio e riduci la profondità degli esercizi per le gambe':' e non forzare'}. Se il dolore resta, parlane con il medico o un fisioterapista.</p><div class="btns"><button class="btn" data-a="closeSheet">Ok</button></div>`)}},
- howto:t=>{const ex=scheda().esercizi[t.dataset.es];openSheet(`<h2>${esc(ex.nome)}</h2><div class="howto"><p><b>Parti così:</b> ${esc(ex.parti)}</p><p><b>Esegui:</b> ${esc(ex.esegui)}</p><p><b>Errori da evitare:</b> ${esc(ex.errori)}</p></div><div class="btns"><button class="btn sec" data-a="closeSheet">Chiudi</button></div>`)},
+ howto:t=>{const ex=scheda().esercizi[t.dataset.es];const im=exImg(t.dataset.es);openSheet(`<h2>${esc(ex.nome)}</h2>${im?`<img class="exImg" src="${im}" alt="Come si esegue: ${esc(ex.nome)}">`:''}<div class="howto"><p><b>Parti così:</b> ${esc(ex.parti)}</p><p><b>Esegui:</b> ${esc(ex.esegui)}</p><p><b>Errori da evitare:</b> ${esc(ex.errori)}</p></div><div class="btns"><button class="btn sec" data-a="closeSheet">Chiudi</button></div>`)},
  restAdd:()=>{const T=TIMERS.rest;T.left+=15;T.total+=15},restSkip:()=>closeRest(),
  quitSession:()=>openSheet(`<h2>Interrompere la seduta?</h2><p class="muted">Puoi salvarla come ridotta oppure annullarla.</p><div class="btns"><button class="btn" data-a="quitSave">Salva come ridotta</button><button class="btn sec" data-a="quitDrop">Annulla la seduta</button><button class="btn ghost" data-a="closeSheet">Continua</button></div>`),
  quitSave:async()=>{await closeSheet();S.wip.tipo='ridotta';S.wip.fase='fine';save();render(true)},
@@ -1676,6 +1693,120 @@ ACT.exOpen=t=>{S.wip.cur=t.dataset.es;save();render()};
 const _setDone=ACT.setDone;
 ACT.setDone=t=>{const id=t.dataset.es;const before=S.wip.es[id].sets.every(s=>s.done);_setDone(t);const after=S.wip.es[id].sets.every(s=>s.done);
  if(!before&&after){const r=TIMERS.rest;const left=r&&r.run?r.left:null;delete S.wip.cur;save();clearInterval(r&&r.iv);render();const nx=curExercise();if(left)showRest(left,nx?'Prossimo: '+scheda().esercizi[nx].nome:'Ultimo esercizio fatto!')}};
+
+/* =====================================================================
+   v2.0 — SOLO FITNESS: niente alimentazione, patologie, terapie, esami.
+   Le funzioni qui sotto sostituiscono quelle omonime precedenti.
+   ===================================================================== */
+const FIT_BADGES=['start','s1','s5','s10','s25','week','soft','d7','kg2','kg5','kg10'];
+function earned(){const out=new Set(['start']);const ss=sessionsDone();
+ if(ss.length>=1)out.add('s1');if(ss.length>=5)out.add('s5');if(ss.length>=10)out.add('s10');if(ss.length>=25)out.add('s25');
+ if(logs('seduta').some(e=>e.v.tipo==='soft'))out.add('soft');
+ const need=(P().giorni||[]).length;if(need){const byW={};ss.forEach(e=>{const w=weekOf(e.data);byW[w]=(byW[w]||0)+1});if(Object.values(byW).some(n=>n>=need))out.add('week')}
+ if(streakDiary()>=7)out.add('d7');
+ if(!minor()&&P().obiettivo==='dimagrire'&&!rapidLoss()){const lost=(num(P().peso)||0)-(curW()||0);BADGES.filter(b=>b.w).forEach(b=>{if(lost>=b.w)out.add(b.id)})}
+ return out}
+function badgesCard(){const list=BADGES.filter(b=>FIT_BADGES.includes(b.id)&&!(b.w&&(minor()||P().obiettivo!=='dimagrire')));const got=list.filter(b=>S.badges[b.id]).length;
+ return `<div class="card"><div class="card-head"><h3>Traguardi</h3><span class="pill yellow">${got}/${list.length}</span></div><div class="badges">${list.map(b=>`<div class="badge${S.badges[b.id]?' got':''}" data-a="badgeInfo" data-id="${b.id}"><div class="b">${b.e}</div>${esc(b.n)}</div>`).join('')}</div></div>`}
+function alerts(){const out=[];
+ if(!minor()&&rapidLoss())out.push({k:'warn',ic:'⚠️',t:'Calo più rapido di 1 kg a settimana',d:'Parlane con il medico o il coach. Non forzare la perdita di liquidi.'});
+ const ss=logs('seduta').filter(e=>e.v.tipo!=='soft').slice(-2);if(ss.length===2&&ss.every(e=>e.v.dolore==='si'))out.push({k:'warn',ic:'🦵',t:'Dolore in due sedute di fila',d:'Riduci i carichi e parlane con il medico o un fisioterapista.'});
+ if(wd(today())===0&&!logs('settimana').some(e=>e.data===today()))out.push({k:'tip',ic:'📐',t:'È lunedì: misure della settimana',d:minor()?'Girovita ogni 2-4 settimane, con calma.':'Peso e girovita al mattino, stessa bilancia e stesso punto.',a:'goWeek'});
+ return out}
+function dayStatus(d){const s=logs('seduta').some(e=>e.data===d);const dia=S.log.find(e=>e.t==='diario'&&e.data===d);const diario=!!(dia&&Object.keys(dia.v).some(k=>!['acqua','aderenza','_saved'].includes(k)));return{s,diario,menu:false}}
+function calendarHTML(){const m=PR.month||today().slice(0,7);const [y,mo]=m.split('-').map(Number);const first=`${m}-01`;const days=new Date(y,mo,0).getDate();const off=wd(first);const name=new Date(y,mo-1,15).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+ for(let d=1;d<=days;d++){const iso=`${m}-${String(d).padStart(2,'0')}`;const fut=iso>today();const st=fut?{}:dayStatus(iso);const all=st.s&&st.diario;
+  cells+=`<div class="cal-d${iso===today()?' today':''}${all?' full':''}${fut?' fut':''}"><b>${d}</b><i style="background:${st.s?'var(--coral)':'var(--line)'}"></i><i style="background:${st.diario?'var(--azure)':'var(--line)'}"></i></div>`}
+ return `<div class="row between" style="margin-bottom:10px"><button class="icon-btn dark" data-a="calNav" data-d="-1" aria-label="Mese precedente">${I.back}</button><b style="text-transform:capitalize">${name}</b><button class="icon-btn dark" data-a="calNav" data-d="1" style="transform:scaleX(-1)" aria-label="Mese successivo">${I.back}</button></div>
+ <div class="cal">${DS.map(x=>`<span class="cal-h">${x[0]}</span>`).join('')}${cells}</div>
+ <div class="row" style="gap:14px;margin-top:10px;font-size:12px;font-weight:700;color:var(--mute);flex-wrap:wrap"><span><i class="lg" style="background:var(--coral)"></i>Seduta</span><span><i class="lg" style="background:var(--azure)"></i>Diario</span><span><i class="lg full"></i>Giornata piena</span></div>`}
+function weekStrip(){const wk=weekOf(today()),ti=wd(today());const plan=new Set((P().giorni||[]).map(g=>g.d));
+ return `<div class="wstrip">${DS.map((n,i)=>{const d=addDays(wk,i);const done=logs('seduta').some(e=>e.data===d);return `<div class="wday${i===ti?' today':''}"><small>${n[0]}</small><b>${+d.slice(8)}</b><i class="${done?'on':plan.has(i)?'plan':''}"></i></div>`}).join('')}</div>`}
+
+/* ---------- Oggi ---------- */
+function weekPlan(){const wk=weekOf(today()),ti=wd(today());const rot=scheda().rotazione||['A','B'];let k=sessionsDone().length;
+ const start=P().creato||P().etaData||'0000';return (P().giorni||[]).slice().sort((a,b)=>a.d-b.d).map(g=>{const d=addDays(wk,g.d);if(d<start&&!logs('seduta').some(e=>e.data===d))return null;const sed=logs('seduta').find(e=>e.data===d);
+  let st,let_;if(sed){st='fatta';let_=sed.v.tipo==='soft'?'soft':sed.v.scheda}else if(g.d<ti){st='saltata';let_=''}else{st=g.d===ti?'oggi':'prevista';let_=rot[k%rot.length];k++}
+  return{...g,d,dow:g.d,st,let:let_}}).filter(Boolean)}
+function fitRings(){const wp=weekPlan();const need=wp.length||1;const done=logs('seduta').filter(e=>e.data>=weekOf(today())).length;
+ const wk=weekOf(today());let dia=0;for(let i=0;i<=wd(today());i++){if(dayStatus(addDays(wk,i)).diario)dia++}const days=wd(today())+1;const st=activeStreak();
+ const rows=[['#F2614A','Sedute',`${done}<small> di ${wp.length}</small>`],['#58A9D9','Diario',`${dia}<small> di ${days} giorni</small>`],['#E8B21E','Giorni attivi di fila',`${st}`]];
+ return `<div class="card ringcard">${ringSvg([{v:done/need,c:'#F2614A',bg:'#FDE3DE'},{v:dia/days,c:'#58A9D9',bg:'#E1EFF8'},{v:Math.min(1,st/7),c:'#E8B21E',bg:'#FCF1CF'}])}<div class="rleg"><p class="tl-lab" style="margin-bottom:2px">QUESTA SETTIMANA</p>${rows.map(([c,a,b])=>`<div class="rrow"><span class="rdot" style="background:${c}"></span><span class="grow">${a}</span><b>${b}</b></div>`).join('')}</div></div>`}
+function exStrip(letter){const sc=scheda();return `<div class="exstrip">${(sc.sedute[letter]||[]).map((it,i)=>{const ex=sc.esercizi[it.es]||{nome:it.es};return `<button class="exthumb" data-a="howto" data-es="${it.es}">${ex.img?`<img src="${ex.img}" alt="" loading="lazy">`:'<span class="noimg">🏋️</span>'}<span class="et-n">${i+1}. ${esc(short(ex.nome))}</span><span class="et-s">${it.serie}×${it.sec?it.sec+'″':it.rip}</span></button>`}).join('')}</div>`}
+function todayCard(){const ti=wd(today());const g=(P().giorni||[]).find(x=>x.d===ti);const sed=logs('seduta').find(e=>e.data===today());const next=nextLetter();
+ if(S.wip)return `<div class="card todaycard"><p class="tl-lab" style="color:#C2412D">IN CORSO</p><h2 style="margin:2px 0 10px">Seduta ${S.wip.scheda}</h2><button class="btn" data-a="goWorkout">Riprendi la seduta</button></div>`;
+ if(sed)return `<div class="card todaycard"><div class="row"><div class="icon-bubble" style="background:#dcf3e8">✅</div><div class="grow"><h3>${sed.v.tipo==='soft'?'Giornata soft fatta':'Seduta '+(sed.v.scheda||'')+' fatta'}</h3><p class="small muted">Recupero, acqua e un po' di riposo.</p></div></div></div>`;
+ if(g)return `<div class="card todaycard"><div class="row between"><div><p class="tl-lab" style="color:#C2412D">OGGI · ${g.ora}</p><h2 style="margin:2px 0 0">Seduta ${next}</h2><p class="small muted">${(scheda().sedute[next]||[]).length} esercizi · 25-30 minuti</p></div><button class="btn small" data-a="goWorkout" style="min-height:52px;padding:0 22px">Inizia</button></div>${exStrip(next)}${recentPain()?'<div class="note warn" style="margin-top:10px">Hai segnalato dolore negli ultimi giorni: valuta la giornata soft.</div>':''}<button class="link small" data-a="soft">🌿 Oggi giornata soft (15′ di ciclette)</button></div>`;
+ const wp=weekPlan().find(x=>x.st==='prevista');
+ return `<div class="card todaycard"><div class="row"><div class="icon-bubble" style="background:#eaf4fb">😌</div><div class="grow"><h3>Giorno di recupero</h3><p class="small muted">${wp?'Prossima: seduta '+wp.let+' '+DL[wp.dow].toLowerCase()+' alle '+wp.ora:'Prossima seduta la settimana prossima'}</p></div></div><div class="btns two"><button class="btn sec small" style="width:100%" data-a="goWorkout">Allenati lo stesso</button><button class="btn sec small" style="width:100%" data-a="soft">15′ soft</button></div></div>`}
+function weekCard(){const wp=weekPlan();if(!wp.length)return'';const lab={fatta:'Fatta',saltata:'Saltata',oggi:'Oggi',prevista:'In programma'};const cls={fatta:'ok',saltata:'red',oggi:'coral',prevista:''};
+ return `<div class="card"><h3 style="margin-bottom:6px">La settimana</h3>${wp.map(x=>`<div class="kv"><span>${DL[x.dow]} · ${x.ora}</span><span>${x.let?(x.let==='soft'?'Soft':'Seduta '+x.let)+' · ':''}<span class="pill ${cls[x.st]}">${lab[x.st]}</span></span></div>`).join('')}</div>`}
+function viewOggi(){const al=alerts().map(a=>`<div class="alert ${a.k}" ${a.a?`data-a="${a.a}"`:''}><span class="ic">${a.ic}</span><div><b>${a.t}</b>${a.d}</div></div>`).join('');const st=activeStreak();
+ return `<header class="hero"><div class="hero-top"><span class="kicker">Ciao ${esc(P().nome)}${st>1?` · 🔥 ${st} giorni di fila`:''}</span><button class="sos" data-a="sos">⚠ Sto male</button></div><h1>${capz(new Date().toLocaleDateString('it-IT',{weekday:'long'}))}, ${new Date().getDate()} ${new Date().toLocaleDateString('it-IT',{month:'short'})}</h1>${weekStrip()}</header>
+ <div class="content">${fitRings()}${todayCard()}${al?`<div>${al}</div>`:''}${weekCard()}${badgesCard()}</div>`}
+
+/* ---------- Diario ---------- */
+function viewDiario(){const tabs=[['oggi','Oggi'],['sett','Misure'],['storico','Storico']];if(!tabs.some(t=>t[0]===DTAB))DTAB='oggi';
+ return `<header class="hero"><div class="hero-top"><span class="kicker">Un minuto al giorno basta</span><button class="sos" data-a="sos">⚠ Sto male</button></div><h1>Diario</h1><div class="htabs">${tabs.map(([k,l])=>`<button class="${DTAB===k?'on':''}" data-a="dtab" data-t="${k}">${l}</button>`).join('')}</div></header><div class="content"><div id="dbody">${({oggi:diaryToday,sett:diaryWeek,storico:diaryHist})[DTAB]()}</div></div>`}
+function diaryToday(){const d=DDATE||today();const e=S.log.find(x=>x.t==='diario'&&x.data===d);const v=e?e.v:{};
+ const sint=[['tendini','Dolore a tendini o articolazioni'],['muscoli','Indolenzimento muscolare'],['stanchezza','Stanchezza insolita'],['palpitazioni','Palpitazioni'],['irregolare','Battito irregolare'],['capogiro','Capogiro'],['petto','Dolore al petto']];
+ return `<div id="dform">${e&&e.v._saved?`<div class="saved-banner"><span style="font-size:24px">✅</span><div class="grow">Diario del ${dateShort(d)} salvato<p class="small" style="font-weight:600">Puoi modificarlo quando vuoi.</p></div></div>`:''}
+ <div class="card"><div class="row between"><h2>${d===today()?'Oggi':dateLong(d)}</h2><input type="date" class="in" name="ddate" value="${d}" max="${today()}" style="width:auto;min-height:42px;font-size:14px"></div></div>
+ <div class="card">${fld('Ti sei mosso oltre alla scheda?',segHTML('mov',YN,v.mov))}${rev('rMov',fld('Cosa',chipsHTML('movCosa',[['camminata','Camminata'],['ciclette','Ciclette'],['tapis','Tapis'],['sport','Sport'],['altro','Altro']],v.movCosa||[]))+fld('Minuti',inp('movMin',v.movMin,'Es. 30','numeric','min')),v.mov==='si')}</div>
+ <div class="card">${fld('Energia',scaleHTML('energia',v.energia,'scarsa','ottima'))}${fld('Ore di sonno',`<div class="stepper"><button type="button" data-a="dSonno" data-d="-0.5" aria-label="Meno sonno">−</button><div class="val" id="dSonnoV">${v.sonno!=null?fmt(v.sonno,1)+' h':'—'}</div><button type="button" data-a="dSonno" data-d="0.5" aria-label="Più sonno">+</button></div>`)}</div>
+ <div class="card">${fld('Dolori o sintomi',chipsHTML('sintomi',sint,v.sintomi||[],true,'warnon'))}${fld('Note',`<textarea class="in" name="dnote" placeholder="Come è andata, dove fa male, cosa cambiare negli allenamenti.">${esc(v.note||'')}</textarea>`)}</div>
+ <button class="btn" data-a="saveDiary" style="margin-bottom:14px">Salva il diario</button></div>`}
+
+/* ---------- Progressi ---------- */
+function viewProg(){const now=today().slice(0,7);const ses=logs('seduta').filter(e=>e.data.startsWith(now)).length;const ws=logs('settimana').filter(e=>num(e.v.peso)!=null);const dw=!minor()&&ws.length&&num(P().peso)?curW()-num(P().peso):null;
+ return hero('Progressi','I tuoi progressi','',`<div class="tiles">${tile(activeStreak(),'giorni di fila')}${tile(ses,'sedute nel mese')}${minor()?tile(sessionsDone().length,'sedute totali'):tile(dw==null?'—':(dw>0?'+':'')+fmt(dw),'kg dall\'inizio')}</div>`)+
+ `<div class="content"><div class="card"><h2 style="margin-bottom:10px">Calendario</h2>${calendarHTML()}</div>
+ <div class="card"><h2 style="margin-bottom:12px">Grafici</h2>${chartsHTML()}</div>
+ <div class="card"><div class="card-head"><h2>Foto progressi</h2><button class="btn small" data-a="addFoto">+ Foto</button></div><p class="small muted">Restano solo su questo telefono. Una al mese, stessa luce e stessa posizione.</p><div id="fotoBox" class="fotos"><p class="muted small">Caricamento…</p></div><div class="btns" id="cmpBox" style="display:none"><button class="btn navy" data-a="cmpFoto">Confronta le 2 foto scelte</button></div></div></div>`}
+
+/* ---------- Profilo ---------- */
+function viewProfilo(){const p=P(),a=age();const obj={dimagrire:'Perdere peso',mantenere:'Mantenermi',forza:'Più forza',salute:'Più energia e salute',forma:'Stare in forma',energia:'Più energia',sport:'Rendere di più nello sport'}[p.obiettivo]||'';
+ const row=(ic,t,s,act,extra='')=>`<button class="menu-row" data-a="${act}" ${extra}><span class="icon-bubble">${ic}</span><span>${t}${s?`<small>${s}</small>`:''}</span><span class="chev">›</span></button>`;
+ const install=standalone()?'':`<div class="card" style="background:linear-gradient(145deg,#fff,#fdf3d2)"><h3>📲 Installa l'app sulla Home</h3>${deferredInstall?'<div class="btns"><button class="btn yellow" data-a="install">Installa</button></div>':isIOS()?'<p class="small" style="margin-top:8px">Apri questa pagina in <b>Safari</b> → tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>.</p>':'<p class="small" style="margin-top:8px">In <b>Chrome</b> tocca il menu ⋮ → <b>Installa app</b>.</p>'}</div>`;
+ return `<header class="hero"><div class="hero-top"><span class="kicker">Profilo</span><button class="sos" data-a="sos">⚠ Sto male</button></div><div class="row" style="gap:16px"><div class="avatar">${esc((p.nome[0]||'?').toUpperCase())}</div><div><h1>${esc(p.nome)}</h1><p class="sub">${a} anni · ${obj}</p></div></div></header>
+ <div class="content">${install}
+ <div class="card"><h3 style="margin-bottom:6px">I tuoi dati</h3>
+  ${row('👤','Dati personali e obiettivo',`${p.sesso==='M'?'Uomo':'Donna'} · ${p.altezza} cm${minor()?'':' · partenza '+fmt(p.peso)+' kg'}`,'editProfile')}
+  ${row('🦵','Tendini e legamenti',p.fastidi&&p.fastidi.has==='si'?p.fastidi.zone.map(z=>ZONE[z]).join(', '):'Nessun fastidio','editStep','data-s="fastidi"')}
+  ${row('🏋️','Attrezzatura',(p.attrezzi||[]).map(x=>ATTR[x]).join(', ')||'Nessuna','editStep','data-s="attrezzi"')}
+  ${row('📅','Giorni e orari',(p.giorni||[]).map(g=>DS[g.d]+' '+g.ora).join(' · ')||'—','editStep','data-s="giorni"')}
+ </div>
+ <div class="card"><h3 style="margin-bottom:6px">Scheda</h3>
+  ${row('📋',esc(scheda().titolo||'Scheda'),'Sedute '+Object.keys(scheda().sedute).join(', '),'goAll')}
+  ${row('📥','Importa una scheda nuova (.json)','Dal coach o dal personal trainer','import')}
+  ${S.scheda?row('↩️','Torna alla scheda predefinita','Schede A e B','resetScheda'):''}
+ </div>
+ <div class="card"><h3 style="margin-bottom:6px">Impostazioni</h3>
+  ${row('🌓','Tema',{auto:'Automatico (come il telefono)',chiaro:'Chiaro',scuro:'Scuro'}[S.tema||'auto'],'tema')}
+  ${row('🔔','Promemoria nel calendario','Allenamenti e misure del lunedì','ics')}
+  ${row('💾','Esporta backup','Un file con tutti i tuoi dati e le foto','exportBk')}
+  ${row('📂','Ripristina backup','Da un file esportato in precedenza','import')}
+ </div>
+ <div class="card"><p class="small muted">🔒 I tuoi dati restano solo su questo telefono: nessun account, nessun server. Fai un backup ogni settimana.</p><button class="btn ghost" data-a="reset" style="color:var(--red);margin-top:8px">Cancella tutti i dati</button><p class="tiny muted center">Forma v${VERSION}</p></div>
+ </div>`}
+
+/* ---------- import: solo backup e schede ---------- */
+function handleFile(file){const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){return toast('File non valido: non è un JSON')}
+ try{if(o.tipo==='backup'&&o.stato){openSheet(`<h2>Ripristinare il backup?</h2><p class="muted">Backup del ${new Date(o.creato).toLocaleDateString('it-IT')}. I dati attuali su questo telefono verranno sostituiti.</p><div class="btns"><button class="btn" data-a="doRestore">Ripristina</button><button class="btn ghost" data-a="closeSheet">Annulla</button></div>`);PENDING=o;return}
+  if(o.tipo==='scheda'){if(!o.sedute||!o.esercizi)throw new Error('Scheda incompleta');S.scheda=o;save();if(P())render();return fxCard('Scheda importata',o.titolo||'Pronta per la prossima seduta','📋')}
+  if(o.tipo==='piano'||o.giorni)return toast('I piani alimentari non sono più gestiti dall\'app');
+  toast('File non riconosciuto')}catch(e){toast('Errore: '+e.message)}};r.readAsText(file)}
+
+/* ---------- azioni aggiornate ---------- */
+ACT.goAll=()=>switchTab('all');
+ACT.sos=()=>openSheet(`<h2>Cosa succede?</h2><p class="muted" style="margin-bottom:14px">Scegli la situazione: ti dico cosa fare subito.</p><div class="btns"><button class="btn danger" data-a="sosStop">❤️ Palpitazioni, battito irregolare, capogiro, dolore al petto</button><button class="btn sec" data-a="sosPain">🦵 Dolore a un tendine o a un'articolazione</button></div>`);
+ACT.dSonno=t=>{const el=$('#dSonnoV');const cur=num(el.textContent);const n=Math.max(0,Math.min(14,(cur==null?7:cur)+(cur==null?0:num(t.dataset.d))));el.textContent=fmt(n,1)+' h'};
+ACT.saveDiary=async()=>{const d=DDATE||today();const f=$('#dform');const sv=num($('#dSonnoV').textContent);
+ const v={mov:segVal('mov'),movCosa:chipVals('movCosa'),movMin:num(inVal('movMin')),energia:segVal('energia'),sonno:sv,sintomi:chipVals('sintomi'),note:inVal('dnote'),_saved:true};
+ Object.keys(v).forEach(k=>{if(v[k]===null||v[k]==='')delete v[k]});
+ upsertDay('diario',d,v);save();stagger(f);f.classList.add('leaving');await sleep(380);render();window.scrollTo({top:0,behavior:'smooth'});
+ if((v.sintomi||[]).some(s=>['palpitazioni','irregolare','capogiro','petto'].includes(s)))return showStop();fxCard('Diario salvato','Un giorno in più nella tua serie','📓');setTimeout(checkBadges,2900)};
 
 applyTheme();
 if(S.profile){renderMain();if(S.wip)keepAwake(true)}else openWizard();

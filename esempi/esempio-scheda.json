@@ -26,7 +26,8 @@
    ],
    "parti": "Siediti con le cosce bloccate sotto i cuscini, afferra la barra poco più larga delle spalle, palmi in avanti, petto in fuori.",
    "esegui": "Tira la barra verso la parte alta del petto portando i gomiti in basso e indietro; risali lentamente a braccia quasi distese. Espira mentre tiri.",
-   "errori": "Tirare dietro la nuca, dondolare col busto, alzare le spalle verso le orecchie."
+   "errori": "Tirare dietro la nuca, dondolare col busto, alzare le spalle verso le orecchie.",
+   "img": "img/ex/lat.jpg"
   },
   "panca": {
    "nome": "Panca piana con manubri",
@@ -42,7 +43,8 @@
    ],
    "parti": "Sdraiato sulla panca, piedi a terra, scapole indietro e in basso, manubri sopra il petto a braccia distese, palmi in avanti.",
    "esegui": "Scendi in 3 secondi finché i gomiti sono poco sotto la panca, a 45° dal busto; spingi su fino a braccia quasi distese, senza bloccare i gomiti. Inspira scendendo, espira spingendo.",
-   "errori": "Inarcare la schiena, far sbattere i manubri, trattenere il fiato."
+   "errori": "Inarcare la schiena, far sbattere i manubri, trattenere il fiato.",
+   "img": "img/ex/panca.jpg"
   },
   "legext": {
    "nome": "Leg extension",
@@ -55,7 +57,8 @@
    ],
    "parti": "Schiena ben appoggiata, rullo sulle caviglie appena sopra il piede, ginocchia in linea con l'asse della macchina.",
    "esegui": "Stendi le gambe fino a quasi in linea senza bloccare le ginocchia, pausa 1 secondo, scendi in 3 secondi. Espira salendo.",
-   "errori": "Scatti, sollevare il sedere dal sedile, carico troppo alto."
+   "errori": "Scatti, sollevare il sedere dal sedile, carico troppo alto.",
+   "img": "img/ex/legext.jpg"
   },
   "ponte": {
    "nome": "Ponte glutei",
@@ -66,7 +69,8 @@
    ],
    "parti": "Sdraiato sul tappetino, ginocchia piegate, piedi a terra larghi come le anche, braccia lungo i fianchi.",
    "esegui": "Spingi sui talloni e solleva il bacino fino a formare una linea spalle-bacino-ginocchia; stringi i glutei 2 secondi; scendi lentamente. Espira in salita.",
-   "errori": "Inarcare la zona lombare, spingere sul collo."
+   "errori": "Inarcare la zona lombare, spingere sul collo.",
+   "img": "img/ex/ponte.jpg"
   },
   "plank": {
    "nome": "Plank sulle ginocchia",
@@ -78,7 +82,8 @@
    ],
    "parti": "Avambracci a terra con i gomiti sotto le spalle, ginocchia sul tappetino.",
    "esegui": "Linea retta dalla testa alle ginocchia, addome contratto, sguardo a terra, respira normalmente. Aggiungi 5 secondi a settimana fino a 30-40 secondi.",
-   "errori": "Bacino alto o schiena a banana, trattenere il fiato."
+   "errori": "Bacino alto o schiena a banana, trattenere il fiato.",
+   "img": "img/ex/plank.jpg"
   },
   "rematore": {
    "nome": "Rematore con manubrio appoggiato alla panca",
@@ -94,7 +99,8 @@
    ],
    "parti": "Ginocchio e mano dello stesso lato sulla panca, schiena piatta e parallela al pavimento, altro piede a terra, manubrio in mano a braccio disteso.",
    "esegui": "Tira il manubrio verso il fianco con il gomito vicino al corpo, stringi la scapola, scendi in 3 secondi. Espira tirando.",
-   "errori": "Ruotare il busto, strattonare, inarcare la schiena."
+   "errori": "Ruotare il busto, strattonare, inarcare la schiena.",
+   "img": "img/ex/rematore.jpg"
   },
   "military": {
    "nome": "Military press seduto (spinta sopra la testa)",
@@ -110,7 +116,8 @@
    ],
    "parti": "Seduto sulla panca con la schiena dritta (schienale quasi verticale se regolabile), manubri all'altezza delle spalle, gomiti a 90°.",
    "esegui": "Spingi in alto fino a braccia quasi distese, scendi in 3 secondi. Espira in salita.",
-   "errori": "Inarcare la schiena, bloccare i gomiti, trattenere il fiato."
+   "errori": "Inarcare la schiena, bloccare i gomiti, trattenere il fiato.",
+   "img": "img/ex/military.jpg"
   },
   "legcurl": {
    "nome": "Leg curl",
@@ -123,7 +130,8 @@
    ],
    "parti": "Regola il rullo appena sopra i talloni, schiena e bacino ben appoggiati.",
    "esegui": "Porta i talloni verso i glutei piegando le ginocchia a circa 90°, pausa 1 secondo, torna in 3 secondi. Espira nella flessione.",
-   "errori": "Scatti, sollevare il bacino, carico eccessivo."
+   "errori": "Scatti, sollevare il bacino, carico eccessivo.",
+   "img": "img/ex/legcurl.jpg"
   },
   "squat": {
    "nome": "Squat alla panca",
@@ -138,7 +146,8 @@
    ],
    "parti": "Dai le spalle alla panca, piedi larghi come le spalle con le punte leggermente aperte, braccia in avanti.",
    "esegui": "Spingi il bacino indietro e scendi fino a sederti sulla panca senza lasciarti cadere, schiena dritta; spingi sui talloni e rialzati. Inspira scendendo, espira salendo.",
-   "errori": "Ginocchia che cedono verso l'interno, peso sulle punte, sbattere sulla panca."
+   "errori": "Ginocchia che cedono verso l'interno, peso sulle punte, sbattere sulla panca.",
+   "img": "img/ex/squat.jpg"
   },
   "crunch": {
    "nome": "Crunch sulla panca",
@@ -151,7 +160,8 @@
    ],
    "parti": "Sdraiato sulla panca, ginocchia piegate e piedi a terra, mani incrociate sul petto.",
    "esegui": "Solleva solo le scapole di pochi centimetri contraendo l'addome, la zona lombare resta appoggiata, scendi lentamente. Espira in salita.",
-   "errori": "Tirare il collo con le mani, usare lo slancio."
+   "errori": "Tirare il collo con le mani, usare lo slancio.",
+   "img": "img/ex/crunch.jpg"
   }
  },
  "sedute": {
