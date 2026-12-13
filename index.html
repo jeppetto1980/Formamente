@@ -479,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -1784,7 +1784,6 @@ function viewProfilo(){const p=P(),a=age();const obj={dimagrire:'Perdere peso',m
  </div>
  <div class="card"><h3 style="margin-bottom:6px">Impostazioni</h3>
   ${row('🌓','Tema',{auto:'Automatico (come il telefono)',chiaro:'Chiaro',scuro:'Scuro'}[S.tema||'auto'],'tema')}
-  ${row('⏱️','Avvisi del timer',!('Notification' in window)?'Non supportati da questo browser':Notification.permission==='granted'?'Attivi: ti avviso a 30 secondi dalla fine anche se sei in un\'altra app':Notification.permission==='denied'?'Bloccati: tocca per sapere come riattivarli':'Tocca per attivarli','notif')}
   ${row('🔔','Promemoria nel calendario','Allenamenti e misure del lunedì','ics')}
   ${row('💾','Esporta backup','Un file con tutti i tuoi dati e le foto','exportBk')}
   ${row('📂','Ripristina backup','Da un file esportato in precedenza','import')}
@@ -1818,8 +1817,8 @@ ACT.saveDiary=async()=>{const d=DDATE||today();const f=$('#dform');const sv=num(
 const TIMER_LAB={rest:'Recupero',warm:'Riscaldamento',cool:'Defaticamento',soft:'Giornata soft'};
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function notifOK(){return 'Notification' in window&&Notification.permission==='granted'}
-async function askNotif(){try{if(!('Notification' in window)||Notification.permission!=='default'||S.notifAsked)return;S.notifAsked=true;save();const r=await Notification.requestPermission();if(r==='granted')toast('Avvisi del timer attivi ✓')}catch(e){}}
-async function notify(title,body){try{if(!notifOK())return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'forma-timer',renotify:true,requireInteraction:false,vibrate:[300,120,300,120,300]};if(reg){await reg.showNotification(title,opt)}else new Notification(title,opt);return true}catch(e){return false}}
+async function askNotif(){return;try{if(!('Notification' in window)||Notification.permission!=='default'||S.notifAsked)return;S.notifAsked=true;save();const r=await Notification.requestPermission();if(r==='granted')toast('Avvisi del timer attivi ✓')}catch(e){}}
+async function notify(title,body){return false;try{if(!notifOK())return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'forma-timer',renotify:true,requireInteraction:false,vibrate:[300,120,300,120,300]};if(reg){await reg.showNotification(title,opt)}else new Notification(title,opt);return true}catch(e){return false}}
 function timerAlert(t,kind){const lab=TIMER_LAB[t.id]||'Timer';const nx=t.id==='rest'&&S.wip&&S.wip.rest?S.wip.rest.label:'';
  if(kind==='30'){if(document.hidden)notify(lab+': mancano 30 secondi',nx||'Preparati a ripartire.');else{beep();navigator.vibrate&&navigator.vibrate(200);toast('Mancano 30 secondi')}}
  else{if(document.hidden)notify(lab+': tempo scaduto',t.id==='rest'?(nx||'Riparti con la prossima serie.'):'Torna su Forma.');beep();navigator.vibrate&&navigator.vibrate([300,150,300]);toast('Tempo! ✓')}}
