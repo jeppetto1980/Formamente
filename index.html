@@ -479,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -1213,7 +1213,7 @@ let TAB='oggi',DTAB='oggi';
 function renderMain(){
  $('#app').innerHTML=`<div id="view"></div><nav class="tabbar">${[['oggi','Oggi',I.home],['all','Allena',I.dumb],['diario','Diario',I.book],['prog','Progressi',I.chart],['profilo','Profilo',I.user]].map(([k,l,ic])=>`<button class="tab${TAB===k?' on':''}" data-a="tab" data-t="${k}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
  render(true)}
-function render(anim=false){const v=$('#view');if(!v)return;document.body.classList.toggle('focus',!!S.wip&&TAB==='all');SYNC=null;v.innerHTML=VIEWS[TAB]();const c=$('.content',v);if(c){stagger(c);c.classList.add(anim?'stagger':'no-anim')}const h=$('.hero',v);if(h&&anim){stagger(h);h.classList.add('stagger')}if(TAB==='prog')loadFotos();if(TAB==='oggi')animateRings();afterRender()}
+function render(anim=false){const v=$('#view');if(!v)return;document.body.classList.toggle('focus',!!S.wip&&TAB==='all');SYNC=null;v.innerHTML=VIEWS[TAB]();const c=$('.content',v);if(c){stagger(c);c.classList.add(anim?'stagger':'no-anim')}const h=$('.hero',v);if(h&&anim){stagger(h);h.classList.add('stagger')}if(TAB==='prog')loadFotos();if(TAB==='oggi')animateRings();if(TAB==='all'&&typeof restoreRest==='function')restoreRest();afterRender()}
 let afterRender=()=>{};
 async function switchTab(t){if(t===TAB)return;const c=$('.content');if(c){c.classList.remove('stagger','no-anim');stagger(c);c.classList.add('leaving');await sleep(170)}TAB=t;$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render(true);window.scrollTo({top:0})}
 function hero(kicker,title,sub,extra=''){return `<header class="hero"><div class="hero-top"><span class="kicker">${kicker}</span><button class="sos" data-a="sos">⚠ Sto male</button></div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}${extra}</header>`}
@@ -1784,6 +1784,7 @@ function viewProfilo(){const p=P(),a=age();const obj={dimagrire:'Perdere peso',m
  </div>
  <div class="card"><h3 style="margin-bottom:6px">Impostazioni</h3>
   ${row('🌓','Tema',{auto:'Automatico (come il telefono)',chiaro:'Chiaro',scuro:'Scuro'}[S.tema||'auto'],'tema')}
+  ${row('⏱️','Avvisi del timer',!('Notification' in window)?'Non supportati da questo browser':Notification.permission==='granted'?'Attivi: ti avviso a 30 secondi dalla fine anche se sei in un\'altra app':Notification.permission==='denied'?'Bloccati: tocca per sapere come riattivarli':'Tocca per attivarli','notif')}
   ${row('🔔','Promemoria nel calendario','Allenamenti e misure del lunedì','ics')}
   ${row('💾','Esporta backup','Un file con tutti i tuoi dati e le foto','exportBk')}
   ${row('📂','Ripristina backup','Da un file esportato in precedenza','import')}
@@ -1808,8 +1809,44 @@ ACT.saveDiary=async()=>{const d=DDATE||today();const f=$('#dform');const sv=num(
  upsertDay('diario',d,v);save();stagger(f);f.classList.add('leaving');await sleep(380);render();window.scrollTo({top:0,behavior:'smooth'});
  if((v.sintomi||[]).some(s=>['palpitazioni','irregolare','capogiro','petto'].includes(s)))return showStop();fxCard('Diario salvato','Un giorno in più nella tua serie','📓');setTimeout(checkBadges,2900)};
 
+/* =====================================================================
+   v2.1 — TIMER CHE NON SI FERMANO + AVVISI IN BACKGROUND
+   Il tempo si calcola dall'orario di fine, non contando i secondi:
+   se cambi app il timer continua. Agli ultimi 30 secondi e alla fine
+   arriva una notifica (se l'app è in secondo piano) o suono + vibrazione.
+   ===================================================================== */
+const TIMER_LAB={rest:'Recupero',warm:'Riscaldamento',cool:'Defaticamento',soft:'Giornata soft'};
+const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function notifOK(){return 'Notification' in window&&Notification.permission==='granted'}
+async function askNotif(){try{if(!('Notification' in window)||Notification.permission!=='default'||S.notifAsked)return;S.notifAsked=true;save();const r=await Notification.requestPermission();if(r==='granted')toast('Avvisi del timer attivi ✓')}catch(e){}}
+async function notify(title,body){try{if(!notifOK())return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'forma-timer',renotify:true,requireInteraction:false,vibrate:[300,120,300,120,300]};if(reg){await reg.showNotification(title,opt)}else new Notification(title,opt);return true}catch(e){return false}}
+function timerAlert(t,kind){const lab=TIMER_LAB[t.id]||'Timer';const nx=t.id==='rest'&&S.wip&&S.wip.rest?S.wip.rest.label:'';
+ if(kind==='30'){if(document.hidden)notify(lab+': mancano 30 secondi',nx||'Preparati a ripartire.');else{beep();navigator.vibrate&&navigator.vibrate(200);toast('Mancano 30 secondi')}}
+ else{if(document.hidden)notify(lab+': tempo scaduto',t.id==='rest'?(nx||'Riparti con la prossima serie.'):'Torna su Forma.');beep();navigator.vibrate&&navigator.vibrate([300,150,300]);toast('Tempo! ✓')}}
+function paintTimer(t){const w=$(`[data-rid="${t.id}"]`);if(!w)return;const b=$('[data-tt]',w),fg=$('.fg',w);if(b)b.textContent=fmtT(t.left);if(fg){const C=2*Math.PI*(+fg.getAttribute('r'));fg.setAttribute('stroke-dasharray',C.toFixed(1));fg.setAttribute('stroke-dashoffset',C*(1-t.left/t.total))}}
+function stepTimer(t){if(!t.run||!t.end)return;t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));paintTimer(t);
+ if(t.total>35&&!t.w30&&t.left<=30&&t.left>0){t.w30=true;timerAlert(t,'30')}
+ if(t.left<=0){clearInterval(t.iv);clearTimeout(t.to30);clearTimeout(t.toEnd);t.run=false;t.end=null;timerAlert(t,'end');if(t.id==='rest'&&S.wip){delete S.wip.rest;save()}t.onEnd&&t.onEnd()}}
+function tickTimer(id){const t=TIMERS[id];if(!t)return;clearInterval(t.iv);clearTimeout(t.to30);clearTimeout(t.toEnd);
+ if(!t.run){if(t.end){t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));t.end=null}paintTimer(t);return}
+ if(!t.end)t.end=Date.now()+t.left*1000;askNotif();
+ const ms=t.end-Date.now();if(t.total>35&&!t.w30&&ms>30000)t.to30=setTimeout(()=>stepTimer(t),ms-30000+50);t.toEnd=setTimeout(()=>stepTimer(t),ms+50);
+ t.iv=setInterval(()=>stepTimer(t),500);stepTimer(t)}
+document.addEventListener('visibilitychange',()=>{Object.values(TIMERS).forEach(t=>{if(t&&t.run)stepTimer(t)});if(!document.hidden)restoreRest()});
+ACT.restAdd=()=>{const t=TIMERS.rest;if(!t)return;t.total+=15;if(t.end)t.end+=15000;else t.left+=15;if(t.left+15>30)t.w30=false;if(S.wip&&S.wip.rest){S.wip.rest.end=t.end;save()}tickTimer('rest')};
+function killRest(){const o=TIMERS.rest;if(o){clearInterval(o.iv);clearTimeout(o.to30);clearTimeout(o.toEnd);o.run=false}}
+const _showRestFit=showRest;
+showRest=function(sec,label){killRest();_showRestFit(sec,label);const t=TIMERS.rest;if(t&&S.wip){S.wip.rest={end:t.end||Date.now()+sec*1000,total:t.total,label};save()}};
+const _closeRestFit=closeRest;
+closeRest=async function(){if(S.wip&&S.wip.rest){delete S.wip.rest;save()}const t=TIMERS.rest;if(t){clearTimeout(t.to30);clearTimeout(t.toEnd);t.run=false}return _closeRestFit()};
+function restoreRest(){if(!S.wip||!S.wip.rest||TAB!=='all'||S.wip.fase!=='ex')return;if($('.restin,.rest'))return;const r=S.wip.rest;const left=Math.ceil((r.end-Date.now())/1000);
+ if(left<=0){delete S.wip.rest;save();toast('Il recupero è finito: riparti!');return}
+ const lab=r.label;killRest();_showRestFit(left,lab);const t=TIMERS.rest;t.total=r.total||left;t.end=r.end;t.w30=left<=30;tickTimer('rest')}
+
+ACT.notif=async()=>{if(!('Notification' in window))return toast('Questo browser non supporta le notifiche');if(Notification.permission==='granted')return toast('Gli avvisi sono già attivi ✓');if(Notification.permission==='denied')return openSheet(`<h2>Avvisi bloccati</h2><p class="muted">Hai negato le notifiche a Forma. Per riattivarle: Impostazioni del telefono → Notifiche → Forma (su Android anche dal menu del browser → Impostazioni sito).</p><div class="btns"><button class="btn sec" data-a="closeSheet">Ok</button></div>`);S.notifAsked=false;await askNotif();render()};
+
 applyTheme();
-if(S.profile){renderMain();if(S.wip)keepAwake(true)}else openWizard();
+if(S.profile){if(S.wip)TAB='all';renderMain();if(S.wip)keepAwake(true)}else openWizard();
 </script>
 </body>
 </html>

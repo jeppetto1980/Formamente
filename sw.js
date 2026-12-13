@@ -1,5 +1,5 @@
 // Forma — service worker: funziona offline, si aggiorna da solo quando sei online.
-const CACHE = 'forma-v2.0.0';
+const CACHE = 'forma-v2.1.0';
 const FONTS = 'forma-fonts-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png','./img/ex/lat.jpg','./img/ex/panca.jpg','./img/ex/legext.jpg','./img/ex/ponte.jpg','./img/ex/plank.jpg','./img/ex/rematore.jpg','./img/ex/military.jpg','./img/ex/legcurl.jpg','./img/ex/squat.jpg','./img/ex/crunch.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -21,4 +21,13 @@ self.addEventListener('fetch', e => {
     fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Tocco sulla notifica del timer: riporta in primo piano l'app.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
 });
