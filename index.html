@@ -479,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='2.1.1';
+const VERSION='2.1.2';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -1784,6 +1784,7 @@ function viewProfilo(){const p=P(),a=age();const obj={dimagrire:'Perdere peso',m
  </div>
  <div class="card"><h3 style="margin-bottom:6px">Impostazioni</h3>
   ${row('🌓','Tema',{auto:'Automatico (come il telefono)',chiaro:'Chiaro',scuro:'Scuro'}[S.tema||'auto'],'tema')}
+  ${row('⏱️','Avvisi del timer',!('Notification' in window)?'Non supportati da questo browser':Notification.permission==='granted'?'Attivi':Notification.permission==='denied'?'Bloccati: tocca per sapere come riattivarli':'Tocca per attivarli','notif')}
   ${row('🔔','Promemoria nel calendario','Allenamenti e misure del lunedì','ics')}
   ${row('💾','Esporta backup','Un file con tutti i tuoi dati e le foto','exportBk')}
   ${row('📂','Ripristina backup','Da un file esportato in precedenza','import')}
@@ -1817,15 +1818,15 @@ ACT.saveDiary=async()=>{const d=DDATE||today();const f=$('#dform');const sv=num(
 const TIMER_LAB={rest:'Recupero',warm:'Riscaldamento',cool:'Defaticamento',soft:'Giornata soft'};
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function notifOK(){return 'Notification' in window&&Notification.permission==='granted'}
-async function askNotif(){return;try{if(!('Notification' in window)||Notification.permission!=='default'||S.notifAsked)return;S.notifAsked=true;save();const r=await Notification.requestPermission();if(r==='granted')toast('Avvisi del timer attivi ✓')}catch(e){}}
-async function notify(title,body){return false;try{if(!notifOK())return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'forma-timer',renotify:true,requireInteraction:false,vibrate:[300,120,300,120,300]};if(reg){await reg.showNotification(title,opt)}else new Notification(title,opt);return true}catch(e){return false}}
-function timerAlert(t,kind){const lab=TIMER_LAB[t.id]||'Timer';const nx=t.id==='rest'&&S.wip&&S.wip.rest?S.wip.rest.label:'';
+async function askNotif(){try{if(!('Notification' in window)||Notification.permission!=='default'||S.notifAsked)return;S.notifAsked=true;save();const r=await Notification.requestPermission();if(r==='granted')toast('Avvisi del timer attivi ✓')}catch(e){}}
+async function notify(title,body){try{if(!notifOK())return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'forma-timer',renotify:true,requireInteraction:false,vibrate:[300,120,300,120,300]};if(reg){await reg.showNotification(title,opt)}else new Notification(title,opt);return true}catch(e){return false}}
+function timerAlert(t,kind,late){const lab=TIMER_LAB[t.id]||'Timer';const nx=t.id==='rest'&&S.wip&&S.wip.rest?S.wip.rest.label:'';
  if(kind==='30'){if(document.hidden)notify(lab+': mancano 30 secondi',nx||'Preparati a ripartire.');else{beep();navigator.vibrate&&navigator.vibrate(200);toast('Mancano 30 secondi')}}
- else{if(document.hidden)notify(lab+': tempo scaduto',t.id==='rest'?(nx||'Riparti con la prossima serie.'):'Torna su Forma.');beep();navigator.vibrate&&navigator.vibrate([300,150,300]);toast('Tempo! ✓')}}
+ else{const lt=late>5?(late<90?`finito da ${late} secondi`:'finito da più di un minuto'):'tempo scaduto';if(document.hidden)notify(lab+': '+lt,t.id==='rest'?(nx||'Riparti con la prossima serie.'):'Torna su Forma.');beep();navigator.vibrate&&navigator.vibrate([300,150,300]);toast('Tempo! ✓')}}
 function paintTimer(t){const w=$(`[data-rid="${t.id}"]`);if(!w)return;const b=$('[data-tt]',w),fg=$('.fg',w);if(b)b.textContent=fmtT(t.left);if(fg){const C=2*Math.PI*(+fg.getAttribute('r'));fg.setAttribute('stroke-dasharray',C.toFixed(1));fg.setAttribute('stroke-dashoffset',C*(1-t.left/t.total))}}
 function stepTimer(t){if(!t.run||!t.end)return;t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));paintTimer(t);
- if(t.total>35&&!t.w30&&t.left<=30&&t.left>0){t.w30=true;timerAlert(t,'30')}
- if(t.left<=0){clearInterval(t.iv);clearTimeout(t.to30);clearTimeout(t.toEnd);t.run=false;t.end=null;timerAlert(t,'end');if(t.id==='rest'&&S.wip){delete S.wip.rest;save()}t.onEnd&&t.onEnd()}}
+ if(t.total>35&&!t.w30&&t.left<=30){t.w30=true;if(t.left>=24)timerAlert(t,'30')}
+ if(t.left<=0){const late=Math.max(0,Math.round((Date.now()-t.end)/1000));clearInterval(t.iv);clearTimeout(t.to30);clearTimeout(t.toEnd);t.run=false;t.end=null;timerAlert(t,'end',late);if(t.id==='rest'&&S.wip){delete S.wip.rest;save()}t.onEnd&&t.onEnd()}}
 function tickTimer(id){const t=TIMERS[id];if(!t)return;clearInterval(t.iv);clearTimeout(t.to30);clearTimeout(t.toEnd);
  if(!t.run){if(t.end){t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));t.end=null}paintTimer(t);return}
  if(!t.end)t.end=Date.now()+t.left*1000;askNotif();
