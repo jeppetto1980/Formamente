@@ -479,7 +479,7 @@ body{background:var(--bg)}
    FORMA · v1 — PWA personale: allenamento, menù, diario.
    Nessun dato reale nel codice. Tutto resta sul dispositivo (localStorage).
    ===================================================================== */
-const VERSION='2.1.3';
+const VERSION='2.2.0';
 const KEY='forma.v1';
 
 /* ---------- utility ---------- */
@@ -1785,6 +1785,7 @@ function viewProfilo(){const p=P(),a=age();const obj={dimagrire:'Perdere peso',m
  <div class="card"><h3 style="margin-bottom:6px">Impostazioni</h3>
   ${row('🌓','Tema',{auto:'Automatico (come il telefono)',chiaro:'Chiaro',scuro:'Scuro'}[S.tema||'auto'],'tema')}
   ${row('⏱️','Avvisi del timer',!('Notification' in window)?'Non supportati da questo browser':Notification.permission==='granted'?'Attivi':Notification.permission==='denied'?'Bloccati: tocca per sapere come riattivarli':'Tocca per attivarli','notif')}
+  ${isIOS()?row('📱','Timer sul blocco schermo',S.sysTimer?'Attivo: usa il timer dell\'iPhone':'Mostra il recupero sul blocco schermo, come la musica','sys'):''}
   ${row('🔔','Promemoria nel calendario','Allenamenti e misure del lunedì','ics')}
   ${row('💾','Esporta backup','Un file con tutti i tuoi dati e le foto','exportBk')}
   ${row('📂','Ripristina backup','Da un file esportato in precedenza','import')}
@@ -1844,6 +1845,32 @@ function restoreRest(){if(!S.wip||!S.wip.rest||TAB!=='all'||S.wip.fase!=='ex')re
  const lab=r.label;killRest();_showRestFit(left,lab);const t=TIMERS.rest;t.total=r.total||left;t.end=r.end;t.w30=left<=30;tickTimer('rest')}
 
 ACT.notif=async()=>{if(!('Notification' in window))return toast('Questo browser non supporta le notifiche');if(Notification.permission==='granted')return toast('Gli avvisi sono già attivi ✓');if(Notification.permission==='denied')return openSheet(`<h2>Avvisi bloccati</h2><p class="muted">Hai negato le notifiche a Forma. Per riattivarle: Impostazioni del telefono → Notifiche → Forma (su Android anche dal menu del browser → Impostazioni sito).</p><div class="btns"><button class="btn sec" data-a="closeSheet">Ok</button></div>`);S.notifAsked=false;await askNotif();render()};
+
+/* =====================================================================
+   v2.2 — TIMER DI IPHONE SUL BLOCCO SCHERMO (via Comandi rapidi)
+   Quando parte un timer, Forma avvia anche il timer di sistema dell'iPhone,
+   che si vede sul blocco schermo e nella Dynamic Island e non ferma la musica.
+   ===================================================================== */
+const SYS_NAME='Forma Timer';
+const sysURL=sec=>`shortcuts://run-shortcut?name=${encodeURIComponent(SYS_NAME)}&input=text&text=${Math.max(1,Math.round(sec))}`;
+function sysTimer(sec){if(!S.sysTimer)return;try{location.href=sysURL(sec)}catch(e){}}
+const _showRestSys=showRest;
+showRest=function(sec,label){const t0=Date.now();_showRestSys(sec,label);if(!showRest._last||t0-showRest._last>1500){showRest._last=t0;sysTimer(sec)}};
+const _actTimer=ACT.timer;
+ACT.timer=t=>{const T=TIMERS[t.dataset.id];const starting=T&&!T.run;_actTimer(t);if(starting&&T.left>0)sysTimer(T.left)};
+function sysSheet(){openSheet(`<h2>Timer sul blocco schermo</h2><p class="muted" style="margin-bottom:12px">Quando parte un recupero o un timer, Forma avvia anche il <b>timer dell'iPhone</b>: lo vedi sul blocco schermo e nella Dynamic Island, suona alla fine e non ferma la musica.</p>
+ <div class="card" style="box-shadow:none;border:2px solid var(--line)"><h3 style="margin-bottom:8px">Da fare una volta sola</h3><ol class="small" style="padding-left:18px;margin:0;line-height:1.6">
+ <li>Apri l'app <b>Comandi</b> e tocca <b>+</b> in alto a destra.</li>
+ <li>Tocca il nome in alto → <b>Rinomina</b> → scrivi esattamente <b>${SYS_NAME}</b>.</li>
+ <li>Tocca <b>Aggiungi azione</b>, cerca <b>Avvia timer</b> e aggiungila.</li>
+ <li>Tocca il numero della durata → scegli <b>Input comandi rapidi</b>. Poi tocca l'unità e scegli <b>secondi</b>.</li>
+ <li>Tocca <b>Fine</b>.</li></ol></div>
+ <p class="hint">Alla prima prova l'iPhone chiede il permesso di aprire Comandi: tocca <b>Apri</b>. Si apre Comandi per un istante: torna su Forma con <b>◀ Forma</b> in alto a sinistra.</p>
+ <div class="btns"><button class="btn sec" data-a="sysTest">Prova con 10 secondi</button><button class="btn ${S.sysTimer?'ghost':''}" data-a="sysToggle">${S.sysTimer?'Disattiva':'Attiva'}</button></div>
+ <p class="tiny muted" style="margin-top:8px">Il timer dell'iPhone non si mette in pausa e non prende i +15″: in quei casi fa fede quello di Forma.</p>`)}
+ACT.sys=()=>sysSheet();
+ACT.sysTest=()=>{location.href=sysURL(10)};
+ACT.sysToggle=async()=>{S.sysTimer=!S.sysTimer;save();await closeSheet();render();toast(S.sysTimer?'Timer sul blocco schermo attivo ✓':'Timer sul blocco schermo disattivato')};
 
 applyTheme();
 if(S.profile){if(S.wip)TAB='all';renderMain();if(S.wip)keepAwake(true)}else openWizard();
